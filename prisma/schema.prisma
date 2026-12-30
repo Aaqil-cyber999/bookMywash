@@ -1,0 +1,353 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  phone         String?
+  passwordHash  String
+  role          String   @default("CUSTOMER") // CUSTOMER | SHOP_OWNER | SUPER_ADMIN
+  status        String   @default("ACTIVE")   // ACTIVE | SUSPENDED
+  avatarUrl     String?
+  loyaltyPoints Int      @default(0)
+  referralCode  String   @unique
+  referredBy    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customerProfile CustomerProfile?
+  shopOwner       ShopOwner?
+  vehicles        Vehicle[]
+  bookings        Booking[]
+  reviews         Review[]
+  favourites      Favourite[]
+  notifications   Notification[]
+}
+
+model CustomerProfile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  defaultCity String  @default("Colombo")
+  address     String?
+  notes       String?
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CommissionRecord {
+  id            String   @id @default(cuid())
+  scope         String   // GLOBAL | SHOP
+  shopId        String?
+  previousRate  Float?
+  newRate       Float
+  changedBy     String
+  createdAt     DateTime @default(now())
+}
+
+model Vehicle {
+  id          String    @id @default(cuid())
+  userId      String
+  type        String    // CAR | SUV | VAN | MOTORCYCLE | OTHER
+  make        String
+  model       String
+  year        Int?
+  plateNumber String
+  color       String?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings    Booking[]
+}
+
+model ShopOwner {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  businessRegNo String?
+  nicNumber     String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shops         Shop[]
+}
+
+model Shop {
+  id               String   @id @default(cuid())
+  ownerId          String
+  name             String
+  slug             String   @unique
+  description      String
+  logoUrl          String?
+  coverImageUrl    String
+  phone            String
+  email            String
+  address          String
+  city             String
+  district         String   @default("Colombo")
+  latitude         Float    @default(6.9271)
+  longitude        Float    @default(79.8612)
+  openingHoursJson String   // JSON map of day -> { open, close, closed }
+  facilitiesJson   String   // JSON array of strings
+  status           String   @default("PENDING") // PENDING | APPROVED | REJECTED | SUSPENDED
+  rejectionReason  String?
+  isFeatured       Boolean  @default(false)
+  isVerified       Boolean  @default(false)
+  commissionRate   Float?   // Optional per-shop override; falls back to global setting
+  bayCount         Int      @default(2) // Parallel wash bays => concurrent booking capacity
+  isVisible        Boolean  @default(true)
+  documentsJson    String   @default("[]")
+  ratingAvg        Float    @default(0)
+  reviewCount      Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  owner        ShopOwner     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  images       ShopImage[]
+  services     Service[]
+  employees    Employee[]
+  bookings     Booking[]
+  blockedSlots BlockedSlot[]
+  reviews      Review[]
+  favourites   Favourite[]
+  payouts      Payout[]
+}
+
+model ShopImage {
+  id        String @id @default(cuid())
+  shopId    String
+  url       String
+  caption   String?
+  sortOrder Int    @default(0)
+  shop      Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String
+  imageUrl    String
+  icon        String    @default("Sparkles")
+  sortOrder   Int       @default(0)
+  services    Service[]
+}
+
+model Service {
+  id               String   @id @default(cuid())
+  shopId           String
+  categoryId       String
+  name             String
+  description      String
+  priceLkr         Int
+  durationMinutes  Int
+  imageUrl         String?
+  vehicleTypesJson String   // JSON array e.g. ["CAR","SUV","VAN"]
+  addonsJson       String   @default("[]") // JSON array of { id, name, priceLkr, durationMinutes }
+  isActive         Boolean  @default(true)
+  isFeatured       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  shop            Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category        ServiceCategory  @relation(fields: [categoryId], references: [id])
+  bookingServices BookingService[]
+}
+
+model Employee {
+  id               String    @id @default(cuid())
+  shopId           String
+  name             String
+  role             String
+  phone            String?
+  avatarUrl        String?
+  serviceIdsJson   String    @default("[]")
+  workingHoursJson String    @default("{}")
+  isAvailable      Boolean   @default(true)
+  shop             Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bookings         Booking[]
+}
+
+model Booking {
+  id                 String   @id @default(cuid())
+  bookingRef         String   @unique
+  customerId         String
+  shopId             String
+  vehicleId          String?
+  vehicleSummary     String   // e.g. "Car - Toyota Corolla (WP CAB-4512)"
+  employeeId         String?
+  appointmentDate    String   // YYYY-MM-DD
+  startTime          String   // HH:mm
+  endTime            String   // HH:mm
+  status             String   @default("PENDING") // PENDING | CONFIRMED | IN_PROGRESS | COMPLETED | CANCELLED | NO_SHOW
+  paymentStatus      String   @default("PENDING") // PENDING | PAID | REFUNDED | FAILED
+  paymentMethod      String   @default("PAY_AT_SHOP") // CARD | PAY_AT_SHOP | BANK_TRANSFER
+  subtotalLkr        Int
+  discountLkr        Int      @default(0)
+  totalLkr           Int
+  commissionRate     Float    @default(10)
+  commissionLkr      Int
+  shopEarningsLkr    Int
+  couponCode         String?
+  notes              String?
+  cancellationReason String?
+  qrData             String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  customer User             @relation(fields: [customerId], references: [id])
+  shop     Shop             @relation(fields: [shopId], references: [id])
+  vehicle  Vehicle?         @relation(fields: [vehicleId], references: [id])
+  employee Employee?        @relation(fields: [employeeId], references: [id])
+  services BookingService[]
+  payments Payment[]
+  refunds  Refund[]
+  review   Review?
+}
+
+model BookingService {
+  id              String  @id @default(cuid())
+  bookingId       String
+  serviceId       String
+  serviceName     String
+  priceLkr        Int
+  durationMinutes Int
+  isAddon         Boolean @default(false)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id])
+}
+
+model BlockedSlot {
+  id        String @id @default(cuid())
+  shopId    String
+  date      String // YYYY-MM-DD
+  startTime String // HH:mm
+  endTime   String // HH:mm
+  reason    String?
+  shop      Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  bookingId      String
+  amountLkr      Int
+  method         String
+  status         String   @default("PAID")
+  transactionRef String   @unique
+  paidAt         DateTime @default(now())
+  booking        Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Payout {
+  id          String    @id @default(cuid())
+  shopId      String
+  amountLkr   Int
+  periodStart String
+  periodEnd   String
+  status      String    @default("PENDING") // PENDING | PROCESSING | PAID
+  reference   String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+  shop        Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  bookingId String
+  amountLkr Int
+  reason    String
+  status    String   @default("PROCESSED") // PENDING | APPROVED | PROCESSED
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  bookingId  String   @unique
+  customerId String
+  shopId     String
+  rating     Int
+  comment    String
+  ownerReply String?
+  createdAt  DateTime @default(now())
+
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer User    @relation(fields: [customerId], references: [id])
+  shop     Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  description   String
+  discountType  String   // PERCENTAGE | FIXED
+  discountValue Int
+  minOrderLkr   Int      @default(0)
+  maxUses       Int      @default(100)
+  usedCount     Int      @default(0)
+  expiresAt     DateTime
+  isActive      Boolean  @default(true)
+}
+
+model Favourite {
+  id        String   @id @default(cuid())
+  userId    String
+  shopId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, shopId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO") // BOOKING | OFFER | SYSTEM
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String?
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("OPEN") // OPEN | RESOLVED
+  createdAt DateTime @default(now())
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  body      String
+  status    String   @default("QUEUED") // SENT | LOGGED | FAILED
+  createdAt DateTime @default(now())
+}
+
+model PlatformSetting {
+  key   String @id
+  value String
+}
+
+model CmsContent {
+  id           String  @id @default(cuid())
+  type         String  // BANNER | TESTIMONIAL | FAQ | CITY
+  title        String
+  subtitle     String?
+  content      String
+  imageUrl     String?
+  metadataJson String  @default("{}")
+  sortOrder    Int     @default(0)
+  isActive     Boolean @default(true)
+}
