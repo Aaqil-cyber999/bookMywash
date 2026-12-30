@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BookMyWash — Find. Book. Shine. | Sri Lanka's Car Wash Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="scroll-bar"></div>
+
+  <header id="site-header">
+    <div class="container nav-inner">
+      <a class="logo" href="#" onclick="navigate('home');return false">
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddcff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs>
+          <rect width="40" height="40" rx="11" fill="#0a1020"/>
+          <path d="M20 7c-4.5 6-8 10.2-8 14.6A8 8 0 0 0 20 30a8 8 0 0 0 8-8.4C28 17.2 24.5 13 20 7z" fill="url(#g)"/>
+        </svg>
+        <span>BookMy<span class="accent">Wash</span></span>
+      </a>
+      <nav class="nav-links">
+        <button data-view="home" class="active" onclick="navigate('home')">Home</button>
+        <button data-view="explore" onclick="navigate('explore')">Explore Shops</button>
+        <button data-view="services" onclick="navigate('services')">Services</button>
+        <button data-view="partner" onclick="navigate('partner')">Register Shop</button>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-accent btn-sm" onclick="navigate('partner')">Register your shop</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <main id="view-home" class="view active">
+    <section class="hero">
+      <img class="hero-bg" src="images/brand/hero.jpg" alt="Freshly detailed luxury vehicle" />
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="eyebrow-pill">✦ Sri Lanka's #1 vehicle washing &amp; detailing marketplace</div>
+        <h1>Find. Book. <span class="text-gradient">Shine.</span></h1>
+        <p class="lead">Discover and book the best car washes near you. Compare real shop photos, transparent LKR prices and live availability across Sri Lanka.</p>
+        <form class="search-bar" onsubmit="heroSearch(event)">
+          <div class="search-field">
+            <label>Location</label>
+            <input id="hero-loc" placeholder="Colombo, Kandy, Galle..." />
+          </div>
+          <div class="search-field">
+            <label>Service</label>
+            <select id="hero-cat"></select>
+          </div>
+          <div class="search-field">
+            <label>Date</label>
+            <input type="date" />
+          </div>
+          <button type="submit" class="btn btn-accent" style="border-radius:16px;padding:14px 26px">Search</button>
+        </form>
+        <div class="trust-row">
+          <span>✓ Verified wash centres</span>
+          <span>✓ Live slot availability</span>
+          <span>★ 4.8 avg customer rating</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Browse by service</div><h2>Popular car wash services</h2><p>From a quick 30-minute rinse to full 9H ceramic coating.</p></div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('services')">All 12 services →</button>
+        </div>
+        <div id="home-cats" class="grid-4"></div>
+      </div>
+    </section>
+
+    <section class="section muted">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Hand-picked partners</div><h2>Featured car wash shops</h2><p>Verified studios known for spotless results.</p></div>
+          <button class="btn btn-primary btn-sm" onclick="navigate('explore')">Explore all shops →</button>
+        </div>
+        <div id="home-featured" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="bg-ink-radial" style="border-radius:32px;padding:48px 32px;color:#fff;display:grid;gap:28px;align-items:center;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+          <div>
+            <div class="eyebrow" style="color:#7eeaff">For wash businesses</div>
+            <h2 style="font-size:clamp(1.6rem,3.5vw,2.4rem);margin-bottom:12px">Own a car wash? Grow faster with BookMyWash.</h2>
+            <p style="color:#cbd5e1;line-height:1.6;margin-bottom:24px">Reach drivers across Sri Lanka. Contact us directly on WhatsApp or phone (<strong>077 956 026</strong>) to list your shop.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <a class="btn btn-emerald" href="https://wa.me/9477956026?text=Hi%20BookMyWash!%20I%20want%20to%20register%20my%20car%20wash%20shop." target="_blank" rel="noreferrer">WhatsApp 077 956 026</a>
+              <button class="btn btn-accent" onclick="navigate('partner')">Contact details →</button>
+            </div>
+          </div>
+          <img src="images/shops/shinelab-colombo.jpg" alt="Partner studio" style="border-radius:20px;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid rgba(255,255,255,.12)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EXPLORE VIEW -->
+  <main id="view-explore" class="view">
+    <div class="explore-top">
+      <div class="container" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+        <div>
+          <h1 style="font-size:26px">Discover wash studios</h1>
+          <p id="explore-count" style="font-size:13px;color:#64748b;margin-top:2px"></p>
+        </div>
+        <input id="explore-q" class="input" style="max-width:320px;border-radius:999px;background:#f4f6fa" placeholder="Search city or studio name…" oninput="onExploreSearch(this.value)" />
+      </div>
+    </div>
+    <div class="pill-bar">
+      <div class="container"><div id="pill-bar" class="pill-scroll"></div></div>
+    </div>
+    <div class="container">
+      <div id="explore-split" class="explore-split with-map">
+        <div id="explore-list" class="grid-2"></div>
+        <div class="map-panel">
+          <iframe id="map-iframe" title="Shop location map" loading="lazy"></iframe>
+          <div id="map-float-card" class="map-float-card"></div>
+        </div>
+      </div>
+    </div>
+    <button id="toggle-map-btn" class="btn btn-primary float-toggle" onclick="toggleMap()">⊞ Full grid</button>
+  </main>
+
+  <!-- SERVICES VIEW -->
+  <main id="view-services" class="view" style="padding-top:96px">
+    <div class="container section" style="padding-top:24px">
+      <div class="section-head">
+        <div><div class="eyebrow">All 12 categories</div><h2>Vehicle wash &amp; detailing services</h2><p>Tap any category to explore studios offering that service.</p></div>
+      </div>
+      <div id="services-grid" class="grid-4"></div>
+    </div>
+  </main>
+
+  <!-- PARTNER CONTACT VIEW -->
+  <main id="view-partner" class="view" style="padding-top:96px;background:#f8fafd;min-height:90vh">
+    <div class="container" style="max-width:960px;padding:24px 20px 72px">
+      <div style="text-align:center;margin-bottom:36px">
+        <div class="eyebrow">Direct Partner Onboarding</div>
+        <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Register your shop with us</h1>
+        <p style="color:#475569;max-width:540px;margin:10px auto 0;font-size:15px">We onboard every car wash personally so your photos, services and LKR pricing look great from day one. Reach us directly:</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:32px">
+        <a class="contact-card wa" href="https://wa.me/9477956026?text=Hi%20BookMyWash!%20I%20want%20to%20register%20my%20car%20wash%20shop." target="_blank" rel="noreferrer">
+          <div class="contact-icon" style="background:#10b981">💬</div>
+          <h3>WhatsApp</h3>
+          <p style="color:#047857;font-weight:700;margin:4px 0 12px">077 956 026</p>
+          <span class="btn btn-emerald btn-sm">Chat now →</span>
+        </a>
+        <a class="contact-card" href="tel:077956026">
+          <div class="contact-icon" style="background:#0a1020;color:#3ddcff">📞</div>
+          <h3>Call directly</h3>
+          <p style="color:#334155;font-weight:700;margin:4px 0 12px">077 956 026</p>
+          <span class="btn btn-primary btn-sm">Tap to call</span>
+        </a>
+        <a class="contact-card" href="sms:077956026">
+          <div class="contact-icon" style="background:#2f6bff">✉</div>
+          <h3>Send SMS</h3>
+          <p style="color:#334155;font-weight:700;margin:4px 0 12px">077 956 026</p>
+          <span class="btn btn-outline btn-sm">Text message</span>
+        </a>
+      </div>
+
+      <form class="box" onsubmit="sendPartnerWa(event)" style="display:grid;gap:14px">
+        <h3>Send your shop details via WhatsApp</h3>
+        <div class="grid-2" style="gap:14px">
+          <input id="p-name" class="input" placeholder="Your name" required />
+          <input id="p-phone" class="input" placeholder="Your phone / WhatsApp" required />
+          <input id="p-shop" class="input" placeholder="Shop / business name" required />
+          <input id="p-city" class="input" placeholder="City (e.g. Colombo, Kandy)" required />
+        </div>
+        <textarea id="p-notes" class="input" placeholder="Services offered, bays, opening hours…"></textarea>
+        <button type="submit" class="btn btn-emerald" style="justify-self:start">Send details on WhatsApp →</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div id="shop-modal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div id="shop-modal-body" class="modal"></div>
+  </div>
+
+  <footer class="bg-ink-radial">
+    <div class="container">
+      <div class="grid-4" style="gap:32px">
+        <div>
+          <h4 style="font-size:18px">BookMy<span style="color:#3ddcff">Wash</span></h4>
+          <p style="font-size:13px;line-height:1.6;color:#94a3b8">Sri Lanka's premium marketplace for car washing and detailing. Your ride deserves a fresh start.</p>
+        </div>
+        <div>
+          <h4>Discover</h4>
+          <button onclick="navigate('explore')">Explore shops</button>
+          <button onclick="navigate('services')">All services</button>
+          <button onclick="navigate('partner')">Register your shop</button>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <a href="https://wa.me/9477956026" target="_blank" rel="noreferrer">WhatsApp: 077 956 026</a>
+          <a href="tel:077956026">Call: 077 956 026</a>
+          <a href="sms:077956026">SMS: 077 956 026</a>
+        </div>
+        <div>
+          <h4>Full-Stack Repo</h4>
+          <a href="https://github.com/Aaqil-cyber999/bookMywash" target="_blank" rel="noreferrer">GitHub Source (Next.js + Prisma)</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 BookMyWash. Static preview hosted on GitHub Pages.</span>
+        <span>Made with care in Colombo 🇱🇰</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
