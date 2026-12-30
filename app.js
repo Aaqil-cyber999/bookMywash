@@ -205,6 +205,67 @@
     window.open(waLink(msg), "_blank");
   };
 
+  const I18N = {
+    en: { badge: "✦ Sri Lanka's #1 vehicle washing & detailing marketplace", h1: "Find. Book.", h1a: "Shine.", sub: "Discover and book the best car washes near you. Compare real shop photos, transparent LKR prices and live availability across Sri Lanka.", loc: "Location", svc: "Service", date: "Date", search: "Search", reg: "Register", ph: "City or shop name", myLoc: "My location" },
+    si: { badge: "✦ ශ්‍රී ලංකාවේ අංක 1 වාහන සේදුම් වෙළඳපොළ", h1: "සොයන්න. වෙන්කරන්න.", h1a: "දිදුලන්න.", sub: "ඔබ අසල හොඳම කාර් වොෂ් සොයා වෙන්කරවා ගන්න. සැබෑ ඡායාරූප සහ LKR මිල ගණන් සසඳන්න.", loc: "ස්ථානය", svc: "සේවාව", date: "දිනය", search: "සොයන්න", reg: "ලියාපදිංචි", ph: "නගරය හෝ සාප්පු නම", myLoc: "මගේ ස්ථානය" },
+    ta: { badge: "✦ இலங்கையின் #1 வாகனக் கழுவும் சந்தை", h1: "கண்டறியுங்கள். முன்பதிவு.", h1a: "பளபளப்பு.", sub: "உங்களுக்கு அருகிலுள்ள சிறந்த கார் வாஷ் கடைகளைக் கண்டறிந்து முன்பதிவு செய்யுங்கள்.", loc: "இடம்", svc: "சேவை", date: "தேதி", search: "தேடு", reg: "பதிவு", ph: "நகரம் அல்லது கடைப் பெயர்", myLoc: "எனது இடம்" }
+  };
+  let curLang = localStorage.getItem("bmw_lang") || "en";
+  let userCoords = null;
+
+  function calcKm(a, b, c, d) {
+    const R = 6371, dLat = (c - a) * Math.PI / 180, dLng = (d - b) * Math.PI / 180;
+    const x = Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 10) / 10;
+  }
+
+  window.setLang = (l) => {
+    curLang = I18N[l] ? l : "en";
+    localStorage.setItem("bmw_lang", curLang);
+    const t = I18N[curLang];
+    if ($("lang-select")) $("lang-select").value = curLang;
+    $("t-badge").textContent = t.badge;
+    $("t-h1").textContent = t.h1;
+    $("t-h1a").textContent = t.h1a;
+    $("t-sub").textContent = t.sub;
+    $("t-loc").textContent = t.loc;
+    $("t-svc").textContent = t.svc;
+    $("t-date").textContent = t.date;
+    $("t-search").textContent = t.search;
+    $("t-register").textContent = t.reg;
+    $("hero-loc").placeholder = t.ph;
+  };
+
+  window.toggleDark = () => {
+    const on = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("bmw_dark", on ? "1" : "0");
+    $("dark-btn").textContent = on ? "☀️" : "🌙";
+  };
+
+  window.useMyLocation = () => {
+    const btn = $("my-loc-btn");
+    btn.textContent = "…";
+    const apply = (lat, lng) => {
+      userCoords = { lat, lng };
+      D.shops.forEach((s) => { s.dist = calcKm(lat, lng, s.lat, s.lng); });
+      D.shops.sort((a, b) => a.dist - b.dist);
+      $("hero-loc").value = I18N[curLang].myLoc;
+      btn.textContent = "✓ GPS";
+    };
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (p) => apply(p.coords.latitude, p.coords.longitude),
+        () => apply(6.9271, 79.8612),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    } else apply(6.9271, 79.8612);
+  };
+
   renderHome();
   updateHeader();
+  if (localStorage.getItem("bmw_dark") === "1") {
+    document.documentElement.classList.add("dark");
+    $("dark-btn").textContent = "☀️";
+  }
+  window.setLang(curLang);
 })();
