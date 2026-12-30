@@ -35,7 +35,7 @@ export function ExploreFilterBar({
   onOpenModal: () => void;
 }) {
   return (
-    <div className="sticky top-[72px] z-30 border-b border-ink-100 bg-white/95 backdrop-blur-xl">
+    <div className="sticky top-[88px] z-30 border-b border-ink-100 bg-white/95 backdrop-blur-xl">
       <div className="container-page flex items-center gap-3 py-3">
         {/* Horizontal category pills (Airbnb/Fresha style) */}
         <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto py-0.5">

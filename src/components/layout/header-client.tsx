@@ -68,13 +68,15 @@ export function HeaderClient({
   }
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        solid ? "border-b border-ink-100 bg-white/90 backdrop-blur-xl" : "bg-transparent"
-      )}
-    >
-      <div className="container-page flex h-[72px] items-center justify-between gap-6">
+    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
+      <div
+        className={cn(
+          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border px-4 transition-all duration-300 sm:px-6",
+          solid
+            ? "border-ink-200/80 bg-white/85 text-ink-900 shadow-[0_14px_40px_-14px_rgba(10,16,32,0.22)] backdrop-blur-xl"
+            : "border-white/20 bg-ink-950/45 text-white shadow-[0_14px_40px_-14px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        )}
+      >
         <Logo dark={!solid} />
         <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
@@ -82,9 +84,9 @@ export function HeaderClient({
               key={n.href}
               href={n.href}
               className={cn(
-                "rounded-lg px-3.5 py-2 text-sm font-medium transition",
-                solid ? "text-ink-600 hover:bg-ink-50 hover:text-ink-900" : "text-white/80 hover:bg-white/10 hover:text-white",
-                pathname === n.href && (solid ? "text-ink-900" : "text-white")
+                "rounded-full px-3.5 py-2 text-sm font-medium transition",
+                solid ? "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900" : "text-white/80 hover:bg-white/15 hover:text-white",
+                pathname === n.href && (solid ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white")
               )}
             >
               {n.label}
