@@ -71,10 +71,10 @@ export function HeaderClient({
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
       <div
         className={cn(
-          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border px-4 transition-all duration-300 sm:px-6",
+          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border px-4 transition-all duration-300 sm:px-6 backdrop-blur-2xl backdrop-saturate-150",
           solid
-            ? "border-ink-200/80 bg-white/85 text-ink-900 shadow-[0_14px_40px_-14px_rgba(10,16,32,0.22)] backdrop-blur-xl"
-            : "border-white/20 bg-ink-950/45 text-white shadow-[0_14px_40px_-14px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+            ? "border-white/70 bg-white/45 text-ink-900 shadow-[0_8px_32px_rgba(10,16,32,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
+            : "border-white/25 bg-white/10 text-white shadow-[0_8px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.35)]"
         )}
       >
         <Logo dark={!solid} />
