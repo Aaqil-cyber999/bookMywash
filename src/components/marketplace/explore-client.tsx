@@ -23,7 +23,7 @@ export function ExploreClient({
   categories: { slug: string; name: string }[];
   cities: string[];
   favIds: string[];
-  initial: { q?: string; category?: string; city?: string; sort?: string; view?: string };
+  initial: { q?: string; category?: string; city?: string; sort?: string; view?: string; lat?: string; lng?: string };
 }) {
   const favSet = useMemo(() => new Set(favIds), [favIds]);
   const [q, setQ] = useState(initial.q ?? "");
@@ -36,7 +36,11 @@ export function ExploreClient({
   const [facilities, setFacilities] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showMap, setShowMap] = useState(initial.view !== "list");
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(() => {
+    const la = Number(initial.lat);
+    const ln = Number(initial.lng);
+    return Number.isFinite(la) && Number.isFinite(ln) && la !== 0 && ln !== 0 ? { lat: la, lng: ln } : null;
+  });
   const [activeId, setActiveId] = useState<string | null>(shops[0]?.id ?? null);
 
   function locateMe() {

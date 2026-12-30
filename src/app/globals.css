@@ -52,6 +52,52 @@
   color-scheme: light;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: #060a14;
+  color: #eef2ff;
+}
+
+html.dark .bg-white {
+  background-color: #0e1629;
+}
+
+html.dark .bg-ink-50,
+html.dark .bg-ink-50\/70,
+html.dark .bg-ink-50\/60,
+html.dark .bg-ink-50\/50,
+html.dark .bg-ink-50\/40 {
+  background-color: #0a1020;
+}
+
+html.dark .text-ink-900 {
+  color: #f8fafc;
+}
+
+html.dark .text-ink-700,
+html.dark .text-ink-600 {
+  color: #cbd5e1;
+}
+
+html.dark .text-ink-500,
+html.dark .text-ink-400 {
+  color: #94a3b8;
+}
+
+html.dark .border-ink-100,
+html.dark .border-ink-200 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
 html {
   scroll-behavior: smooth;
 }

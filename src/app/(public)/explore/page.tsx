@@ -24,7 +24,7 @@ export default async function ExplorePage({
       categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
       cities={cities}
       favIds={favIds}
-      initial={{ q: sp.q, category: sp.category, city: sp.city, sort: sp.sort, view: sp.view }}
+      initial={{ q: sp.q, category: sp.category, city: sp.city, sort: sp.sort, view: sp.view, lat: sp.lat, lng: sp.lng }}
     />
   );
 }

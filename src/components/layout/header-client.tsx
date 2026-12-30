@@ -4,19 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, LayoutDashboard, LogOut, Menu, Store, User, X, ShieldCheck } from "lucide-react";
+import { Bell, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Moon, Store, Sun, User, X, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/card";
+import { usePrefs, type Lang } from "@/components/providers/app-prefs";
 import { cn } from "@/lib/utils";
 import type { SessionPayload } from "@/lib/auth";
 
 const NAV = [
-  { href: "/explore", label: "Explore Shops" },
-  { href: "/services", label: "Services" },
-  { href: "/#offers", label: "Offers" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/partner", label: "For Business" },
+  { href: "/explore", key: "explore" as const },
+  { href: "/services", key: "services" as const },
+  { href: "/#offers", key: "offers" as const },
+  { href: "/#how-it-works", key: "howItWorks" as const },
+  { href: "/partner", key: "forBusiness" as const },
 ];
 
 export function dashboardHref(role: string) {
@@ -40,6 +41,7 @@ export function HeaderClient({
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, setLang, t, dark, toggleDark } = usePrefs();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -68,16 +70,18 @@ export function HeaderClient({
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
+    <header className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-2.5 sm:top-4 sm:px-6">
       <div
         className={cn(
-          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border px-4 transition-all duration-300 sm:px-6 backdrop-blur-2xl backdrop-saturate-150",
+          "pointer-events-auto mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 rounded-full border px-3 transition-all duration-300 sm:h-16 sm:gap-4 sm:px-6 backdrop-blur-2xl backdrop-saturate-150",
           solid
-            ? "border-white/70 bg-white/45 text-ink-900 shadow-[0_8px_32px_rgba(10,16,32,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
+            ? dark
+              ? "border-white/15 bg-ink-900/55 text-white shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              : "border-white/70 bg-white/45 text-ink-900 shadow-[0_8px_32px_rgba(10,16,32,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
             : "border-white/25 bg-white/10 text-white shadow-[0_8px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.35)]"
         )}
       >
-        <Logo dark={!solid} />
+        <Logo dark={!solid || dark} className="scale-90 sm:scale-100 origin-left" />
         <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link
@@ -85,15 +89,38 @@ export function HeaderClient({
               href={n.href}
               className={cn(
                 "rounded-full px-3.5 py-2 text-sm font-medium transition",
-                solid ? "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900" : "text-white/80 hover:bg-white/15 hover:text-white",
-                pathname === n.href && (solid ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white")
+                solid && !dark ? "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900" : "text-white/80 hover:bg-white/15 hover:text-white",
+                pathname === n.href && (solid && !dark ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white")
               )}
             >
-              {n.label}
+              {t[n.key]}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className={cn("flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold backdrop-blur", solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700" : "border-white/20 bg-white/10 text-white")}>
+            <Globe className="h-3.5 w-3.5 opacity-75" />
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label="Language"
+              className="cursor-pointer bg-transparent text-[11px] font-semibold focus:outline-none"
+            >
+              <option value="en" className="text-ink-900">EN</option>
+              <option value="si" className="text-ink-900">සිං</option>
+              <option value="ta" className="text-ink-900">தமி</option>
+            </select>
+          </div>
+          <button
+            onClick={toggleDark}
+            aria-label="Toggle dark mode"
+            className={cn(
+              "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition sm:h-9 sm:w-9",
+              solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700 hover:bg-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+            )}
+          >
+            {dark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
+          </button>
           {session ? (
             <>
               <Link
@@ -202,7 +229,7 @@ export function HeaderClient({
               <nav className="mt-8 flex flex-col gap-1">
                 {NAV.map((n) => (
                   <Link key={n.href} href={n.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-base font-medium text-ink-800 hover:bg-ink-50">
-                    {n.label}
+                    {t[n.key]}
                   </Link>
                 ))}
               </nav>
