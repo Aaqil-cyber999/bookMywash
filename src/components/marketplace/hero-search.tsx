@@ -62,14 +62,14 @@ export function HeroSearch({
     <form
       onSubmit={submit}
       className={cn(
-        "grid gap-1.5 rounded-2xl border border-white/25 bg-white/12 p-1.5 shadow-[0_24px_64px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-150 sm:gap-2 sm:rounded-3xl sm:p-2 md:grid-cols-[1.35fr_1.1fr_0.9fr_auto]",
+        "grid grid-cols-2 gap-1.5 rounded-2xl border border-white/25 bg-white/12 p-1.5 shadow-[0_24px_64px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-150 sm:gap-2 sm:rounded-3xl sm:p-2 md:grid-cols-[1.35fr_1.1fr_0.9fr_auto]",
         className
       )}
     >
-      <div className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 transition hover:bg-white/15 sm:rounded-2xl sm:px-4 sm:py-2.5">
-        <MapPin className="h-4 w-4 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
+      <div className="col-span-2 flex items-center gap-2 rounded-xl bg-white/10 px-2.5 py-1.5 transition hover:bg-white/15 sm:rounded-2xl sm:px-4 sm:py-2.5 md:col-span-1">
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
         <div className="min-w-0 flex-1">
-          <span className="block text-[9px] font-semibold uppercase tracking-wider text-white/65 sm:text-[10px]">
+          <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-white/65 sm:block">
             {t.location}
           </span>
           <input
@@ -80,7 +80,7 @@ export function HeroSearch({
               setCoords(null);
             }}
             placeholder={t.locationPlaceholder}
-            className="w-full bg-transparent text-xs font-medium text-white placeholder:text-white/55 focus:outline-none sm:text-sm"
+            className="w-full bg-transparent text-xs font-medium text-white placeholder:text-white/60 focus:outline-none sm:text-sm"
           />
           <datalist id="bmw-cities">
             {cities.map((c) => (
@@ -92,23 +92,23 @@ export function HeroSearch({
           type="button"
           onClick={useMyLocation}
           title={t.myLocation}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-aqua-300 transition hover:bg-aqua-400 hover:text-ink-950 sm:text-[11px]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2 py-1 text-[10px] font-semibold text-aqua-300 transition hover:bg-aqua-400 hover:text-ink-950 sm:px-2.5 sm:text-[11px]"
         >
           {locating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
           <span className="hidden sm:inline">{locating ? t.locating : t.myLocation}</span>
         </button>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-white/10 px-3 py-2 transition hover:bg-white/15 sm:rounded-2xl sm:px-4 sm:py-2.5">
-        <Sparkles className="h-4 w-4 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
+      <label className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 transition hover:bg-white/15 sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
         <div className="min-w-0 flex-1">
-          <span className="block text-[9px] font-semibold uppercase tracking-wider text-white/65 sm:text-[10px]">
+          <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-white/65 sm:block">
             {t.service}
           </span>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full cursor-pointer bg-transparent text-xs font-medium text-white focus:outline-none sm:text-sm"
+            className="w-full cursor-pointer bg-transparent text-[11px] font-medium text-white focus:outline-none sm:text-sm"
           >
             <option value="" className="text-ink-900">{t.anyService}</option>
             {categories.map((c) => (
@@ -118,10 +118,10 @@ export function HeroSearch({
         </div>
       </label>
 
-      <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-white/10 px-3 py-2 transition hover:bg-white/15 sm:rounded-2xl sm:px-4 sm:py-2.5">
-        <CalendarDays className="h-4 w-4 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
+      <label className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 transition hover:bg-white/15 sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
+        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-aqua-300 sm:h-5 sm:w-5" />
         <div className="min-w-0 flex-1">
-          <span className="block text-[9px] font-semibold uppercase tracking-wider text-white/65 sm:text-[10px]">
+          <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-white/65 sm:block">
             {t.date}
           </span>
           <input
@@ -129,16 +129,16 @@ export function HeroSearch({
             min={today}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full bg-transparent text-xs font-medium text-white focus:outline-none sm:text-sm [color-scheme:dark]"
+            className="w-full bg-transparent text-[11px] font-medium text-white focus:outline-none sm:text-sm [color-scheme:dark]"
           />
         </div>
       </label>
 
       <button
         type="submit"
-        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-aqua-400 px-5 text-xs font-bold text-ink-950 shadow-glow transition hover:bg-aqua-300 active:scale-[0.98] sm:h-auto sm:rounded-2xl sm:px-7 sm:text-sm"
+        className="col-span-2 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-aqua-400 px-5 text-xs font-bold text-ink-950 shadow-glow transition hover:bg-aqua-300 active:scale-[0.98] sm:h-auto sm:rounded-2xl sm:px-7 sm:text-sm md:col-span-1"
       >
-        <Search className="h-4 w-4" /> {t.search}
+        <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {t.search}
       </button>
     </form>
   );
