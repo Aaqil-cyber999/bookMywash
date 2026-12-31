@@ -72,8 +72,13 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-ink-400 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} BookMyWash (Pvt) Ltd. All rights reserved. Prices shown in Sri Lankan Rupees (LKR).</p>
-          <p>Made with care in Colombo 🇱🇰</p>
+          <p>© {new Date().getFullYear()} BookMyWash.lk (Pvt) Ltd. All rights reserved. Prices shown in Sri Lankan Rupees (LKR).</p>
+          <p className="font-medium text-ink-300">
+            A <span className="font-semibold text-aqua-300">Zyntrolabs</span> product ·{" "}
+            <a href="mailto:zyntrolabz@gmail.com" className="text-ink-300 transition hover:text-aqua-300">
+              zyntrolabz@gmail.com
+            </a>
+          </p>
         </div>
       </div>
     </footer>

@@ -6,7 +6,9 @@ import { ShopBookingPanel } from "@/components/marketplace/shop-booking-panel";
 import { ShopFacilitiesAndTeam, ShopGallery, ShopHoursMapSection, ShopReviewsSection, ShopServicesSection } from "@/components/shop/shop-sections";
 import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/card";
+import { GoogleRatingBadge } from "@/components/ui/google-rating";
 import { FadeIn } from "@/components/ui/motion";
+import { fetchGoogleMapsRating } from "@/lib/google-places";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { isShopOpenNow, safeJsonParse } from "@/lib/utils";
@@ -29,6 +31,9 @@ export default async function ShopProfilePage({ params }: { params: Promise<{ sl
   if (!shop || shop.status !== "APPROVED") notFound();
 
   const fav = session ? await prisma.favourite.findUnique({ where: { userId_shopId: { userId: session.userId, shopId: shop.id } } }) : null;
+  const googleRating = await fetchGoogleMapsRating(shop.name, shop.address);
+  const displayRating = googleRating?.rating ?? shop.ratingAvg;
+  const displayReviewCount = googleRating?.userRatingsTotal ?? shop.reviewCount;
   const isOpen = isShopOpenNow(shop.openingHoursJson);
   const hours = safeJsonParse<OpeningHours>(shop.openingHoursJson, {});
   const facilities = safeJsonParse<string[]>(shop.facilitiesJson, []);
@@ -52,11 +57,7 @@ export default async function ShopProfilePage({ params }: { params: Promise<{ sl
             </div>
             <h1 className="font-display text-3xl font-bold text-ink-900 sm:text-4xl">{shop.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
-              <span className="flex items-center gap-1 font-semibold text-ink-900">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                {shop.ratingAvg ? shop.ratingAvg.toFixed(1) : "New"}
-                <span className="font-normal text-ink-400">({shop.reviewCount} reviews)</span>
-              </span>
+              <GoogleRatingBadge rating={displayRating} count={displayReviewCount} />
               <span className="flex items-center gap-1"><MapPin className="h-4 w-4" /> {shop.address}</span>
             </div>
           </div>

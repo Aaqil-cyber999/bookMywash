@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
+import { usePrefs } from "@/components/providers/app-prefs";
 import { useToast } from "@/components/ui/overlay";
 
 export default function SupportPage() {
   const { toast } = useToast();
+  const { t } = usePrefs();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [loading, setLoading] = useState(false);
 
@@ -33,9 +35,9 @@ export default function SupportPage() {
     <div className="container-page py-12">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">Help centre</p>
-          <h1 className="font-display text-3xl font-bold text-ink-900">How can we help?</h1>
-          <p className="mt-3 text-ink-500">Reach out about bookings, refunds, partner onboarding or technical issues.</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">{t.helpCentre}</p>
+          <h1 className="font-display text-3xl font-bold text-ink-900">{t.helpTitle}</h1>
+          <p className="mt-3 text-ink-500">{t.helpSub}</p>
 
           <div className="mt-8 space-y-4 text-sm text-ink-700">
             <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-aqua-600" /> +94 11 777 9274 (8am – 8pm daily)</p>
@@ -56,7 +58,7 @@ export default function SupportPage() {
         </div>
 
         <form onSubmit={submit} className="space-y-4 rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-8">
-          <h2 className="font-display text-xl font-bold text-ink-900">Send us a message</h2>
+          <h2 className="font-display text-xl font-bold text-ink-900">{t.sendMessageTitle}</h2>
           <Field label="Your name" required>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
@@ -69,7 +71,7 @@ export default function SupportPage() {
           <Field label="Message" required>
             <Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
           </Field>
-          <Button type="submit" size="lg" loading={loading}>Send message</Button>
+          <Button type="submit" size="lg" loading={loading}>{t.sendMessage}</Button>
         </form>
       </div>
     </div>

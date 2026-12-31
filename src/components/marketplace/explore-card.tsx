@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { BadgeCheck, Navigation, Star } from "lucide-react";
+import { BadgeCheck, Navigation, Scale, Star } from "lucide-react";
 import { FavouriteButton } from "./shop-card";
 import { cn, formatLkr } from "@/lib/utils";
 import type { ShopCardData } from "@/lib/queries";
@@ -12,15 +12,19 @@ export function ExploreCard({
   favourite,
   distanceKm,
   active = false,
+  compared = false,
   index = 0,
   onHover,
+  onToggleCompare,
 }: {
   shop: ShopCardData;
   favourite: boolean;
   distanceKm: number;
   active?: boolean;
+  compared?: boolean;
   index?: number;
   onHover: () => void;
+  onToggleCompare?: () => void;
 }) {
   const topServices = shop.services.slice(0, 2).map((s) => s.categoryName).join(" · ");
 
@@ -39,7 +43,7 @@ export function ExploreCard({
         )}
       >
         {/* Clean editorial image — Airbnb/Fresha ratio */}
-        <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-ink-100">
+        <div className="img-frame relative aspect-[16/11] rounded-2xl bg-ink-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={shop.coverImageUrl}
@@ -50,7 +54,7 @@ export function ExploreCard({
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/35 via-transparent to-transparent" />
 
           {/* Minimal overlay pills */}
-          <div className="absolute left-3 top-3 flex items-center gap-1.5">
+          <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
             {shop.isFeatured && (
               <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-ink-900 shadow-sm backdrop-blur">
                 Top pick
@@ -67,11 +71,30 @@ export function ExploreCard({
             </span>
           </div>
 
-          <FavouriteButton shopId={shop.id} initial={favourite} className="absolute right-3 top-3" />
+          <FavouriteButton shopId={shop.id} initial={favourite} className="absolute right-3 top-3 z-10" />
 
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-ink-950/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-ink-950/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
             <Navigation className="h-3 w-3 text-aqua-300" /> {distanceKm} km
           </span>
+
+          {onToggleCompare && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onToggleCompare();
+              }}
+              className={cn(
+                "absolute bottom-3 right-3 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition",
+                compared
+                  ? "bg-aqua-400 text-ink-950 shadow-sm"
+                  : "bg-ink-950/60 text-white hover:bg-white hover:text-ink-900"
+              )}
+            >
+              <Scale className="h-3 w-3" /> {compared ? "Added" : "Compare"}
+            </button>
+          )}
         </div>
 
         {/* Calm, unboxed typography below image (zero e-commerce button clutter) */}

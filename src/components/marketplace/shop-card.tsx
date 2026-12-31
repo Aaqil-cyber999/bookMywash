@@ -93,7 +93,7 @@ export function ShopCard({
           layout === "list" && "sm:flex"
         )}
       >
-        <div className={cn("relative overflow-hidden", layout === "list" ? "aspect-[4/3] sm:aspect-auto sm:w-80 sm:shrink-0" : "aspect-[4/3]")}>
+        <div className={cn("img-frame relative", layout === "list" ? "aspect-[4/3] sm:aspect-auto sm:w-80 sm:shrink-0" : "aspect-[4/3]")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={shop.coverImageUrl}
@@ -102,7 +102,7 @@ export function ShopCard({
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/50 via-transparent to-transparent" />
-          <div className="absolute left-3 top-3 flex gap-1.5">
+          <div className="absolute left-3 top-3 z-10 flex gap-1.5">
             <span
               className={cn(
                 "rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md",
@@ -115,9 +115,9 @@ export function ShopCard({
               <span className="rounded-full bg-aqua-400 px-2.5 py-1 text-[11px] font-bold text-ink-950">Featured</span>
             )}
           </div>
-          <FavouriteButton shopId={shop.id} initial={favourite} className="absolute right-3 top-3" />
+          <FavouriteButton shopId={shop.id} initial={favourite} className="absolute right-3 top-3 z-10" />
           {distanceKm != null && (
-            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-800 backdrop-blur">
+            <span className="absolute bottom-3 left-3 z-10 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-800 backdrop-blur">
               <Navigation className="h-3 w-3" /> {distanceKm} km away
             </span>
           )}

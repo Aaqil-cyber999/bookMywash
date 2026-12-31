@@ -2,13 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { List, Map as MapIcon, Search } from "lucide-react";
+import { List, Map as MapIcon, Scale, Search, X } from "lucide-react";
 import { ExploreCard } from "./explore-card";
 import { ExploreFilterBar } from "./explore-filter-bar";
 import { ExploreFiltersModal } from "./explore-filters";
 import { ExploreMapPanel } from "./explore-map";
+import { CompareModal } from "./compare-modal";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/card";
+import { usePrefs } from "@/components/providers/app-prefs";
 import { calculateDistanceKm, cn } from "@/lib/utils";
 import type { ShopCardData } from "@/lib/queries";
 
@@ -26,6 +28,7 @@ export function ExploreClient({
   initial: { q?: string; category?: string; city?: string; sort?: string; view?: string; lat?: string; lng?: string };
 }) {
   const favSet = useMemo(() => new Set(favIds), [favIds]);
+  const { t } = usePrefs();
   const [q, setQ] = useState(initial.q ?? "");
   const [category, setCategory] = useState(initial.category ?? "");
   const [city, setCity] = useState(initial.city ?? "");
@@ -35,6 +38,8 @@ export function ExploreClient({
   const [openOnly, setOpenOnly] = useState(false);
   const [facilities, setFacilities] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [showMap, setShowMap] = useState(initial.view !== "list");
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(() => {
     const la = Number(initial.lat);
@@ -81,6 +86,14 @@ export function ExploreClient({
       );
   }, [shops, userCoords, q, category, city, maxPrice, minRating, openOnly, facilities, sort]);
 
+  function toggleCompare(id: string) {
+    setCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 3 ? [...prev.slice(1), id] : [...prev, id]
+    );
+  }
+
+  const comparedShops = filtered.filter((s) => compareIds.includes(s.id));
+
   return (
     <div className="min-h-screen bg-white">
       {/* Compact inline search header */}
@@ -88,11 +101,10 @@ export function ExploreClient({
         <div className="container-page flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
-              {city ? `Car washes in ${city}` : "Discover wash studios"}
+              {city ? `${city}` : t.discoverTitle}
             </h1>
             <p className="text-sm text-ink-500">
-              {filtered.length} verified {filtered.length === 1 ? "studio" : "studios"} ready for booking
-              {userCoords && <span className="ml-1.5 text-aqua-600">· sorted near you</span>}
+              {filtered.length} {t.verifiedReady}
             </p>
           </div>
           <div className="relative w-full sm:max-w-sm">
@@ -100,7 +112,7 @@ export function ExploreClient({
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search city, area or studio name…"
+              placeholder={t.searchExplorePh}
               className="h-11 w-full rounded-full border border-ink-200 bg-ink-50/70 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 shadow-sm transition focus:border-aqua-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-aqua-400/15"
             />
           </div>
@@ -131,9 +143,8 @@ export function ExploreClient({
           <div className="rounded-3xl border border-ink-100 bg-ink-50/40">
             <EmptyState
               icon={<Search className="h-6 w-6" />}
-              title="No matching studios found"
-              description="Try adjusting your category, price range or city filter."
-              action={<Button onClick={resetFilters}>Clear all filters</Button>}
+              title={t.noMatch}
+              action={<Button onClick={resetFilters}>{t.clearFilters}</Button>}
             />
           </div>
         ) : (
@@ -146,8 +157,10 @@ export function ExploreClient({
                   favourite={favSet.has(s.id)}
                   distanceKm={s.distanceKm}
                   active={showMap && activeId === s.id}
+                  compared={compareIds.includes(s.id)}
                   index={i}
                   onHover={() => setActiveId(s.id)}
+                  onToggleCompare={() => toggleCompare(s.id)}
                 />
               ))}
             </div>
@@ -169,25 +182,53 @@ export function ExploreClient({
         )}
       </div>
 
-      {/* Floating Airbnb-style Show Map / Hide Map pill */}
+      {/* Floating Airbnb-style Show Map + Compare pill */}
       {filtered.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2">
+        <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2">
+          {compareIds.length > 0 && (
+            <div className="inline-flex items-center gap-1 rounded-full bg-aqua-400 p-1 pl-3.5 text-ink-950 shadow-lift">
+              <button
+                onClick={() => setCompareOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 py-1.5 text-xs font-bold sm:text-sm"
+              >
+                <Scale className="h-4 w-4" /> Compare ({compareIds.length})
+              </button>
+              <button
+                onClick={() => setCompareIds([])}
+                aria-label="Clear compare"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-ink-950/15"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           <button
             onClick={() => setShowMap((v) => !v)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink-950 px-5 py-3 text-sm font-semibold text-white shadow-lift transition hover:scale-105 hover:bg-ink-800"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink-950 px-5 py-3 text-xs font-semibold text-white shadow-lift transition hover:scale-105 hover:bg-ink-800 sm:text-sm"
           >
             {showMap ? (
               <>
-                <List className="h-4 w-4 text-aqua-400" /> Full grid
+                <List className="h-4 w-4 text-aqua-400" /> {t.fullGrid}
               </>
             ) : (
               <>
-                <MapIcon className="h-4 w-4 text-aqua-400" /> Show map
+                <MapIcon className="h-4 w-4 text-aqua-400" /> {t.showMap}
               </>
             )}
           </button>
         </div>
       )}
+
+      <CompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        shops={comparedShops}
+        onRemove={(id) => {
+          const next = compareIds.filter((x) => x !== id);
+          setCompareIds(next);
+          if (!next.length) setCompareOpen(false);
+        }}
+      />
 
       <ExploreFiltersModal
         open={filtersOpen}

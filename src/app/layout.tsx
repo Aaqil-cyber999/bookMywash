@@ -9,8 +9,8 @@ const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap"
 
 export const metadata: Metadata = {
   title: {
-    default: "BookMyWash — Find. Book. Shine. | Sri Lanka's Car Wash Marketplace",
-    template: "%s · BookMyWash",
+    default: "BookMyWash.lk — Find. Book. Shine. | Sri Lanka's Car Wash Marketplace",
+    template: "%s · BookMyWash.lk",
   },
   description:
     "Discover, compare and book the best car washes and detailing studios across Sri Lanka. Real photos, transparent LKR pricing and instant confirmation.",

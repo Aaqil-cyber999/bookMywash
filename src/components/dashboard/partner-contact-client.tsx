@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, Mail, MessageCircle, MessageSquare, Phone, Shi
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
+import { usePrefs } from "@/components/providers/app-prefs";
 import { useToast } from "@/components/ui/overlay";
 
 const DISPLAY_PHONE = "077 956 026";
@@ -14,6 +15,7 @@ const WA_NUMBER = "9477956026";
 
 export function PartnerContactClient() {
   const { toast } = useToast();
+  const { t } = usePrefs();
   const [form, setForm] = useState({ name: "", shopName: "", city: "", phone: "", message: "" });
   const [loading, setLoading] = useState(false);
 
@@ -63,13 +65,13 @@ export function PartnerContactClient() {
       <div className="container-page max-w-5xl pt-12">
         <div className="mb-10 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-700">
-            <ShieldCheck className="h-3.5 w-3.5" /> Direct Partner Onboarding
+            <ShieldCheck className="h-3.5 w-3.5" /> {t.directOnboarding}
           </span>
           <h1 className="mt-4 font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-            Register your shop with us
+            {t.registerTitle}
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-ink-500 sm:text-base">
-            We onboard every car wash personally so your photos, services and pricing look great from day one. Reach us directly on WhatsApp, phone or SMS.
+            {t.registerSub}
           </p>
         </div>
 
@@ -84,10 +86,10 @@ export function PartnerContactClient() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md transition group-hover:scale-105">
               <MessageCircle className="h-7 w-7" />
             </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">WhatsApp</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">{t.whatsapp}</h2>
             <p className="mt-1 text-sm font-semibold text-emerald-700">{DISPLAY_PHONE}</p>
             <span className="mt-3 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white">
-              Chat now →
+              {t.chatNow}
             </span>
           </a>
 
@@ -98,10 +100,10 @@ export function PartnerContactClient() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-aqua-400 shadow-md transition group-hover:scale-105">
               <Phone className="h-7 w-7" />
             </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">Call directly</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">{t.callDirectly}</h2>
             <p className="mt-1 text-sm font-semibold text-ink-700">{DISPLAY_PHONE}</p>
             <span className="mt-3 rounded-full bg-ink-900 px-4 py-1.5 text-xs font-semibold text-white">
-              Tap to call
+              {t.tapToCall}
             </span>
           </a>
 
@@ -112,10 +114,10 @@ export function PartnerContactClient() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-electric-500 text-white shadow-md transition group-hover:scale-105">
               <MessageSquare className="h-7 w-7" />
             </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">Send SMS</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-ink-900">{t.sendSms}</h2>
             <p className="mt-1 text-sm font-semibold text-ink-700">{DISPLAY_PHONE}</p>
             <span className="mt-3 rounded-full bg-electric-500 px-4 py-1.5 text-xs font-semibold text-white">
-              Text message
+              {t.textMessage}
             </span>
           </a>
         </div>

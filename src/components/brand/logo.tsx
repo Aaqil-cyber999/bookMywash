@@ -24,7 +24,7 @@ export function Logo({ dark = false, className }: { dark?: boolean; className?: 
     <Link href="/" className={cn("flex items-center gap-2.5", className)}>
       <LogoMark />
       <span className={cn("font-display text-lg font-bold tracking-tight", dark ? "text-white" : "text-ink-900")}>
-        BookMy<span className="text-aqua-500">Wash</span>
+        BookMy<span className="text-aqua-500">Wash.lk</span>
       </span>
     </Link>
   );

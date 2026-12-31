@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck, Star, Zap } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { FadeIn, StaggerGrid, StaggerItem } from "@/components/ui/motion";
+import { usePrefs } from "@/components/providers/app-prefs";
 import { SectionHeading } from "./section-heading";
 
 export function HowItWorksSection() {
@@ -128,12 +131,13 @@ export function PartnerCtaSection() {
 }
 
 export function FaqSection({ items }: { items: { title: string; content: string }[] }) {
+  const { t } = usePrefs();
   return (
     <section className="container-page pb-24">
       <FadeIn className="mx-auto max-w-3xl">
         <div className="mb-8 text-center">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">Support</p>
-          <h2 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">Frequently asked questions</h2>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">{t.faqSupport}</p>
+          <h2 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">{t.faqHeading}</h2>
         </div>
         <Accordion items={items.map((f) => ({ q: f.title, a: f.content }))} />
       </FadeIn>
