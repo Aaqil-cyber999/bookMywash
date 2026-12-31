@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { ToastProvider } from "@/components/ui/overlay";
 import { AppPrefsProvider } from "@/components/providers/app-prefs";
+import { KeyboardAvoid } from "@/components/providers/keyboard-avoid";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0a1020",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${jakarta.variable} ${sora.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <AppPrefsProvider>
+          <KeyboardAvoid />
           <ToastProvider>{children}</ToastProvider>
         </AppPrefsProvider>
       </body>

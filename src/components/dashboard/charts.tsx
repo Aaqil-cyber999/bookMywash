@@ -15,22 +15,22 @@ export function StatCard({
   tone?: "default" | "aqua" | "green" | "amber" | "blue";
 }) {
   const tones = {
-    default: "bg-ink-100 text-ink-700",
-    aqua: "bg-aqua-400/15 text-aqua-700",
-    green: "bg-emerald-500/10 text-emerald-700",
-    amber: "bg-amber-500/15 text-amber-700",
-    blue: "bg-electric-500/10 text-electric-600",
+    default: "bg-ink-100 text-ink-700 dark:bg-white/10 dark:text-ink-200",
+    aqua: "bg-aqua-400/15 text-aqua-700 dark:text-aqua-300",
+    green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    blue: "bg-electric-500/10 text-electric-600 dark:text-electric-400",
   };
   return (
-    <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-ink-400">{label}</p>
-          <p className="mt-1.5 font-display text-2xl font-bold text-ink-900">{value}</p>
-          {sub && <p className="mt-1 text-xs text-ink-400">{sub}</p>}
+    <div className="rounded-2xl border border-ink-100 bg-white p-4 shadow-card sm:p-5 dark:border-white/10 dark:bg-[#0d1424]">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-medium text-ink-400">{label}</p>
+          <p className="mt-1 truncate font-display text-lg font-bold text-ink-900 sm:mt-1.5 sm:text-2xl dark:text-white">{value}</p>
+          {sub && <p className="mt-1 line-clamp-1 text-[11px] text-ink-400 sm:text-xs">{sub}</p>}
         </div>
-        <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", tones[tone])}>
-          <DynamicIcon name={icon} className="h-5 w-5" />
+        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10", tones[tone])}>
+          <DynamicIcon name={icon} className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
         </div>
       </div>
     </div>

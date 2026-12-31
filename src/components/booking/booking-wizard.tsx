@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -44,7 +44,7 @@ export function BookingWizard({
   const [vehicleModel, setVehicleModel] = useState("");
   const [plateNumber, setPlateNumber] = useState("");
   const [saveVehicle, setSaveVehicle] = useState(true);
-  const [serviceId, setServiceId] = useState(initial.serviceId || services[0]?.id || "");
+  const [serviceId, setServiceId] = useState(initial.serviceId || "");
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [date, setDate] = useState(initial.date || new Date(Date.now() + 864e5).toISOString().slice(0, 10));
   const [slots, setSlots] = useState<SlotInfo[]>([]);
@@ -60,11 +60,15 @@ export function BookingWizard({
   const [paymentMethod, setPaymentMethod] = useState<"PAY_AT_SHOP" | "CARD" | "BANK_TRANSFER">("PAY_AT_SHOP");
   const [card, setCard] = useState({ number: "", expiry: "", cvc: "", holder: user?.name ?? "" });
   const [submitting, setSubmitting] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  const selectedService = services.find((s) => s.id === serviceId) ?? services[0];
+  const selectedService = services.find((s) => s.id === serviceId);
   const selectedAddons = (selectedService?.addons ?? []).filter((a) => addonIds.includes(a.id));
   const subtotal = (selectedService?.priceLkr ?? 0) + selectedAddons.reduce((s, a) => s + a.priceLkr, 0);
-  const totalDuration = (selectedService?.durationMinutes ?? 60) + selectedAddons.reduce((s, a) => s + a.durationMinutes, 0);
+  const totalDuration = selectedService
+    ? selectedService.durationMinutes + selectedAddons.reduce((s, a) => s + a.durationMinutes, 0)
+    : 0;
   const maxPointsRedeem = Math.min(user?.loyaltyPoints ?? 0, Math.floor(subtotal * 0.2));
   const pointsDiscount = useLoyaltyPoints ? Math.min(maxPointsRedeem, Math.max(0, subtotal - (coupon?.discountLkr ?? 0))) : 0;
   const total = Math.max(0, subtotal - (coupon?.discountLkr ?? 0) - pointsDiscount);
@@ -103,6 +107,7 @@ export function BookingWizard({
       router.push(`/login?next=${encodeURIComponent(`/book/${shop.slug}?service=${serviceId}&vehicle=${vehicleType}&date=${date}`)}`);
       return;
     }
+    if (!selectedService) return toast({ title: "Please select a service first", tone: "error" });
     setSubmitting(true);
     const res = await fetch("/api/bookings", {
       method: "POST",
@@ -121,11 +126,32 @@ export function BookingWizard({
     router.push(`/bookings/${d.booking.bookingRef}`);
   }
 
-  const canNext = step === 1 ? Boolean(vehicleMake.trim() && vehicleModel.trim() && plateNumber.trim().length >= 3)
-    : step === 2 ? Boolean(selectedService)
-    : step === 3 ? Boolean(date && startTime)
-    : step === 4 ? Boolean(customerName.trim() && customerPhone.trim())
-    : true;
+  function validateStep(): string | null {
+    if (step === 1) {
+      if (!vehicleModel.trim()) return "Please enter your vehicle model to continue.";
+      if (plateNumber.trim().length < 3) return "Please enter your plate number (at least 3 characters).";
+    }
+    if (step === 2 && !selectedService) return "Please select a wash service to continue.";
+    if (step === 3 && (!date || !startTime)) return "Please pick a date and an available time slot.";
+    if (step === 4) {
+      if (!customerName.trim()) return "Please enter your full name.";
+      if (!customerPhone.trim()) return "Please enter your phone number.";
+    }
+    return null;
+  }
+
+  function handleNext() {
+    const err = validateStep();
+    if (err) {
+      setStepError(err);
+      toast({ title: "Almost there", description: err, tone: "error" });
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    setStepError(null);
+    setStep((s) => s + 1);
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <div className="container-page py-8">
@@ -153,7 +179,12 @@ export function BookingWizard({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-8">
+        <div ref={cardRef} className="scroll-mt-24 overflow-hidden rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-8">
+          {stepError && (
+            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700">
+              {stepError}
+            </div>
+          )}
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -214,7 +245,7 @@ export function BookingWizard({
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
             {step < 5 ? (
-              <Button disabled={!canNext} onClick={() => setStep((s) => s + 1)}>
+              <Button onClick={handleNext}>
                 Continue <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
@@ -227,7 +258,7 @@ export function BookingWizard({
 
         <BookingSummary
           shop={shop}
-          vehicleLabel={vehicleMake ? `${vehicleMake} ${vehicleModel}` : vehicleType}
+          vehicleLabel={vehicleModel ? vehicleModel : vehicleType}
           date={date} startTime={startTime} totalDuration={totalDuration}
           service={selectedService} addons={selectedAddons} coupon={coupon}
           pointsDiscount={pointsDiscount} total={total}

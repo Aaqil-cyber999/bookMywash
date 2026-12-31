@@ -89,12 +89,9 @@ export function StepVehicle(props: {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Field label="Make" required>
-          <Input value={props.vehicleMake} onChange={(e) => props.onChangeMake(e.target.value)} placeholder="Toyota" />
-        </Field>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <Field label="Model" required>
-          <Input value={props.vehicleModel} onChange={(e) => props.onChangeModel(e.target.value)} placeholder="Aqua / Vezel" />
+          <Input value={props.vehicleModel} onChange={(e) => props.onChangeModel(e.target.value)} placeholder="e.g. Toyota Aqua / Honda Vezel" />
         </Field>
         <Field label="Plate number" required>
           <Input value={props.plateNumber} onChange={(e) => props.onChangePlate(e.target.value.toUpperCase())} placeholder="WP CAB-4512" />

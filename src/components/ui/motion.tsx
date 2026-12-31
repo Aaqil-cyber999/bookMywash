@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import type { ReactNode } from "react";
 
@@ -17,6 +18,9 @@ export function ScrollProgress() {
 }
 
 export function PageTransition({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Car, Clock, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
+import { ArrowRight, Car, Clock, ShieldCheck, Sparkles } from "lucide-react";
+import { GlassDatePicker } from "@/components/ui/date-picker";
 import { VEHICLE_TYPES } from "@/lib/constants";
 import { formatLkr } from "@/lib/utils";
 
@@ -16,7 +15,7 @@ export function ShopBookingPanel({
   services: { id: string; name: string; priceLkr: number; durationMinutes: number; vehicleTypes: string[] }[];
 }) {
   const router = useRouter();
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState("");
   const [vehicleType, setVehicleType] = useState("CAR");
   const [date, setDate] = useState(() => {
     const d = new Date();
@@ -24,7 +23,6 @@ export function ShopBookingPanel({
     return d.toISOString().slice(0, 10);
   });
   const selected = services.find((s) => s.id === serviceId);
-  const today = new Date().toISOString().slice(0, 10);
 
   function proceed() {
     const params = new URLSearchParams();
@@ -35,66 +33,92 @@ export function ShopBookingPanel({
   }
 
   return (
-    <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-lift lg:sticky lg:top-24">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">Starting from</p>
-          <p className="font-display text-2xl font-bold text-ink-900">
-            {selected ? formatLkr(selected.priceLkr) : "—"}
-          </p>
+    <>
+      {/* Desktop sticky dark glass booking panel */}
+      <div className="hidden rounded-3xl border border-white/10 bg-ink-950 p-6 text-white shadow-lift lg:sticky lg:top-36 lg:block">
+        <div className="mb-5 flex items-baseline justify-between border-b border-white/10 pb-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-aqua-300">
+              {selected ? "Selected package" : "Reserve a bay"}
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-white">
+              {selected ? formatLkr(selected.priceLkr) : "Select a service"}
+            </p>
+          </div>
+          {selected && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-aqua-300">
+              <Clock className="h-3.5 w-3.5" /> {selected.durationMinutes} min
+            </span>
+          )}
         </div>
-        {selected && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-aqua-400/15 px-2.5 py-1 text-xs font-semibold text-aqua-700">
-            <Clock className="h-3.5 w-3.5" /> {selected.durationMinutes} min
-          </span>
-        )}
+
+        <div className="space-y-3">
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+              <Sparkles className="h-3 w-3 text-aqua-300" /> Service
+            </label>
+            <select
+              value={serviceId}
+              onChange={(e) => setServiceId(e.target.value)}
+              className="flex h-11 w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white focus:border-aqua-400 focus:outline-none"
+            >
+              <option value="" className="text-ink-900">Choose a service…</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.id} className="text-ink-900">
+                  {s.name} — {formatLkr(s.priceLkr)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+              <Car className="h-3 w-3 text-aqua-300" /> Vehicle
+            </label>
+            <select
+              value={vehicleType}
+              onChange={(e) => setVehicleType(e.target.value)}
+              className="flex h-11 w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white focus:border-aqua-400 focus:outline-none"
+            >
+              {VEHICLE_TYPES.map((v) => (
+                <option key={v.id} value={v.id} className="text-ink-900">{v.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-white/55">
+              Preferred date
+            </label>
+            <GlassDatePicker value={date} onChange={setDate} />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={proceed}
+          disabled={!services.length}
+          className="mt-6 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-aqua-400 text-sm font-bold text-ink-950 shadow-glow transition hover:bg-aqua-300 active:scale-[0.98] disabled:opacity-50"
+        >
+          Reserve slot <ArrowRight className="h-4 w-4" />
+        </button>
+
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-white/55">
+          <ShieldCheck className="h-3.5 w-3.5 text-aqua-400" /> Free cancellation up to 2 hrs prior
+        </p>
       </div>
 
-      <div className="space-y-4">
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-500">
-            <Sparkles className="h-3.5 w-3.5 text-aqua-600" /> Service
-          </label>
-          <Select value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} — {formatLkr(s.priceLkr)}
-              </option>
-            ))}
-          </Select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-500">
-            <Car className="h-3.5 w-3.5 text-aqua-600" /> Vehicle type
-          </label>
-          <Select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)}>
-            {VEHICLE_TYPES.map((v) => (
-              <option key={v.id} value={v.id}>{v.label}</option>
-            ))}
-          </Select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-500">
-            <CalendarDays className="h-3.5 w-3.5 text-aqua-600" /> Preferred date
-          </label>
-          <input
-            type="date"
-            min={today}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="flex h-11 w-full rounded-xl border border-ink-200 bg-white px-3.5 text-sm text-ink-900 focus:border-aqua-500 focus:outline-none focus:ring-4 focus:ring-aqua-400/15"
-          />
-        </div>
+      {/* Mobile sticky bottom booking bar — no price shown before selecting */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/92 px-4 py-3 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#060a14]/92">
+        <button
+          type="button"
+          onClick={proceed}
+          disabled={!services.length}
+          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink-950 px-6 text-sm font-bold text-white shadow-lg active:scale-[0.98] dark:bg-aqua-400 dark:text-ink-950"
+        >
+          Book now <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
-
-      <Button variant="accent" size="lg" className="mt-6 w-full" onClick={proceed} disabled={!services.length}>
-        Check available slots
-      </Button>
-      <p className="mt-3 text-center text-xs text-ink-400">
-        No payment needed to check live times. Free cancellation up to 2 hrs prior.
-      </p>
-    </div>
+    </>
   );
 }

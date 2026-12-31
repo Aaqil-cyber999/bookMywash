@@ -84,7 +84,8 @@ export async function POST(req: Request) {
   const endTime = minutesToTime(timeToMinutes(data.startTime) + totalDuration);
   const bookingRef = generateBookingRef();
   const paymentStatus = data.paymentMethod === "CARD" ? "PAID" : "PENDING";
-  const vehicleSummary = `${data.vehicleType} · ${data.vehicleMake} ${data.vehicleModel} (${data.plateNumber.toUpperCase()})`;
+  const vehicleLabel = [data.vehicleMake, data.vehicleModel].filter(Boolean).join(" ").trim();
+  const vehicleSummary = `${data.vehicleType} · ${vehicleLabel} (${data.plateNumber.toUpperCase()})`;
 
   let vehicleId = data.vehicleId ?? null;
   if (!vehicleId && data.saveVehicle) {

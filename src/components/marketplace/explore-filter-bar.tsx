@@ -37,10 +37,10 @@ export function ExploreFilterBar({
 }) {
   const { t } = usePrefs();
   return (
-    <div className="sticky top-[88px] z-30 border-b border-ink-100 bg-white/95 backdrop-blur-xl">
-      <div className="container-page flex items-center gap-3 py-3">
+    <div className="sticky top-[74px] z-30 overflow-x-clip border-b border-ink-100 bg-white/95 backdrop-blur-xl sm:top-[88px] dark:border-white/10 dark:bg-[#060a14]/95">
+      <div className="container-page flex min-w-0 items-center gap-2 py-2.5 sm:gap-3 sm:py-3">
         {/* Horizontal category pills (Airbnb/Fresha style) */}
-        <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto py-0.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5">
           <button
             onClick={() => onCategory("")}
             className={cn(

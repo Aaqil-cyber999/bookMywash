@@ -117,7 +117,7 @@ export const bookingCreateSchema = z.object({
   addonIds: z.array(z.string()).default([]),
   vehicleType: z.enum(["CAR", "SUV", "VAN", "MOTORCYCLE", "OTHER"]),
   vehicleId: z.string().optional().nullable(),
-  vehicleMake: z.string().trim().min(1, "Vehicle make is required"),
+  vehicleMake: z.string().trim().optional().default(""),
   vehicleModel: z.string().trim().min(1, "Vehicle model is required"),
   plateNumber: z.string().trim().min(3, "Plate number is required").max(15),
   saveVehicle: z.boolean().default(false),

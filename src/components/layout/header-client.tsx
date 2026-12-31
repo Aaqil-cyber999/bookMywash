@@ -71,152 +71,152 @@ export function HeaderClient({
 
   return (
     <>
-    <header className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-2.5 sm:top-4 sm:px-6">
-      <div
-        className={cn(
-          "pointer-events-auto relative mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 overflow-visible rounded-full border px-3 transition-all duration-300 sm:h-16 sm:gap-4 sm:px-6 backdrop-blur-2xl backdrop-saturate-150",
-          solid
-            ? dark
-              ? "border-white/15 bg-ink-900/55 text-white shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)]"
-              : "border-white/70 bg-white/45 text-ink-900 shadow-[0_8px_32px_rgba(10,16,32,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
-            : "border-white/25 bg-white/10 text-white shadow-[0_8px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.35)]"
-        )}
-      >
-        {/* Subtle floating soap bubble accents */}
-        <span className="soap-bubble -top-1.5 left-10 h-3 w-3" style={{ animationDelay: "0s" }} />
-        <span className="soap-bubble left-20 top-0.5 h-2 w-2" style={{ animationDelay: "0.9s" }} />
-        <span className="soap-bubble -bottom-1 right-24 h-2.5 w-2.5" style={{ animationDelay: "1.6s" }} />
-        <span className="soap-bubble -top-1 right-16 hidden h-3.5 w-3.5 sm:block" style={{ animationDelay: "0.4s" }} />
-        <span className="soap-bubble bottom-0.5 left-1/3 hidden h-2 w-2 md:block" style={{ animationDelay: "2.1s" }} />
-        <span className="soap-bubble right-1/3 top-0.5 hidden h-2.5 w-2.5 md:block" style={{ animationDelay: "1.2s" }} />
-        <Logo dark={!solid || dark} className="scale-90 sm:scale-100 origin-left" />
-        <nav className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
+      <header className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-2.5 sm:top-4 sm:px-6">
+        <div
+          className={cn(
+            "pointer-events-auto relative mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 overflow-visible rounded-full border px-3 transition-all duration-300 sm:h-16 sm:gap-4 sm:px-6 backdrop-blur-2xl backdrop-saturate-150",
+            solid
+              ? dark
+                ? "border-white/15 bg-ink-900/55 text-white shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                : "border-white/70 bg-white/45 text-ink-900 shadow-[0_8px_32px_rgba(10,16,32,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
+              : "border-white/25 bg-white/10 text-white shadow-[0_8px_32px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.35)]"
+          )}
+        >
+          {/* Subtle floating soap bubble accents */}
+          <span className="soap-bubble -top-1.5 left-10 h-3 w-3" style={{ animationDelay: "0s" }} />
+          <span className="soap-bubble left-20 top-0.5 h-2 w-2" style={{ animationDelay: "0.9s" }} />
+          <span className="soap-bubble -bottom-1 right-24 h-2.5 w-2.5" style={{ animationDelay: "1.6s" }} />
+          <span className="soap-bubble -top-1 right-16 hidden h-3.5 w-3.5 sm:block" style={{ animationDelay: "0.4s" }} />
+          <span className="soap-bubble bottom-0.5 left-1/3 hidden h-2 w-2 md:block" style={{ animationDelay: "2.1s" }} />
+          <span className="soap-bubble right-1/3 top-0.5 hidden h-2.5 w-2.5 md:block" style={{ animationDelay: "1.2s" }} />
+          <Logo dark={!solid || dark} className="scale-90 sm:scale-100 origin-left" />
+          <nav className="hidden items-center gap-1 lg:flex">
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className={cn(
+                  "rounded-full px-3.5 py-2 text-sm font-medium transition",
+                  solid && !dark ? "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900" : "text-white/80 hover:bg-white/15 hover:text-white",
+                  pathname === n.href && (solid && !dark ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white")
+                )}
+              >
+                {t[n.key]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className={cn("hidden items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold backdrop-blur sm:flex", solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700" : "border-white/20 bg-white/10 text-white")}>
+              <Globe className="h-3.5 w-3.5 opacity-75" />
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Lang)}
+                aria-label="Language"
+                className="cursor-pointer bg-transparent text-[11px] font-semibold focus:outline-none"
+              >
+                <option value="en" className="text-ink-900">EN</option>
+                <option value="si" className="text-ink-900">සිං</option>
+                <option value="ta" className="text-ink-900">தமி</option>
+              </select>
+            </div>
+            <button
+              onClick={toggleDark}
+              aria-label="Toggle dark mode"
               className={cn(
-                "rounded-full px-3.5 py-2 text-sm font-medium transition",
-                solid && !dark ? "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900" : "text-white/80 hover:bg-white/15 hover:text-white",
-                pathname === n.href && (solid && !dark ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white")
+                "hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition sm:flex",
+                solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700 hover:bg-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20"
               )}
             >
-              {t[n.key]}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className={cn("hidden items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold backdrop-blur sm:flex", solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700" : "border-white/20 bg-white/10 text-white")}>
-            <Globe className="h-3.5 w-3.5 opacity-75" />
-            <select
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
-              aria-label="Language"
-              className="cursor-pointer bg-transparent text-[11px] font-semibold focus:outline-none"
-            >
-              <option value="en" className="text-ink-900">EN</option>
-              <option value="si" className="text-ink-900">සිං</option>
-              <option value="ta" className="text-ink-900">தமி</option>
-            </select>
-          </div>
-          <button
-            onClick={toggleDark}
-            aria-label="Toggle dark mode"
-            className={cn(
-              "hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition sm:flex",
-              solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700 hover:bg-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-            )}
-          >
-            {dark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
-          </button>
-          {session ? (
-            <>
-              <Link
-                href={session.role === "CUSTOMER" ? "/account/notifications" : dashboardHref(session.role)}
-                className={cn(
-                  "relative hidden h-10 w-10 items-center justify-center rounded-xl transition sm:flex",
-                  solid ? "text-ink-600 hover:bg-ink-50" : "text-white hover:bg-white/10"
-                )}
-                aria-label="Notifications"
-              >
-                <Bell className="h-5 w-5" />
-                {unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-aqua-400 px-1 text-[10px] font-bold text-ink-950">
-                    {unread > 9 ? "9+" : unread}
-                  </span>
-                )}
-              </Link>
-              <div className="relative" ref={menuRef}>
-                <button
-                  onClick={() => setMenuOpen((o) => !o)}
+              {dark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
+            </button>
+            {session ? (
+              <>
+                <Link
+                  href={session.role === "CUSTOMER" ? "/account/notifications" : dashboardHref(session.role)}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-full border p-0.5 transition sm:py-1 sm:pl-1 sm:pr-3",
-                    solid && !dark ? "border-ink-200 bg-white hover:shadow-card" : "border-white/25 bg-white/15 text-white"
+                    "relative hidden h-10 w-10 items-center justify-center rounded-xl transition sm:flex",
+                    solid ? "text-ink-600 hover:bg-ink-50" : "text-white hover:bg-white/10"
                   )}
+                  aria-label="Notifications"
                 >
-                  <Avatar name={session.name} size={30} />
-                  <span className="hidden max-w-[120px] truncate text-sm font-medium sm:block">{session.name.split(" ")[0]}</span>
-                  <ChevronDown className="hidden h-4 w-4 opacity-60 sm:block" />
-                </button>
-                <AnimatePresence>
-                  {menuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-ink-100 bg-white p-1.5 text-ink-900 shadow-lift"
-                    >
-                      <div className="px-3 py-2.5">
-                        <p className="truncate text-sm font-semibold">{session.name}</p>
-                        <p className="truncate text-xs text-ink-400">{session.email}</p>
-                      </div>
-                      <div className="my-1 h-px bg-ink-100" />
-                      <MenuLink href={dashboardHref(session.role)} icon={session.role === "SUPER_ADMIN" ? <ShieldCheck className="h-4 w-4" /> : session.role === "SHOP_OWNER" ? <Store className="h-4 w-4" /> : <LayoutDashboard className="h-4 w-4" />}>
-                        {session.role === "SUPER_ADMIN" ? "Admin console" : session.role === "SHOP_OWNER" ? "Partner dashboard" : "My dashboard"}
-                      </MenuLink>
-                      {session.role === "CUSTOMER" && (
-                        <>
-                          <MenuLink href="/account/bookings" icon={<LayoutDashboard className="h-4 w-4" />}>My bookings</MenuLink>
-                          <MenuLink href="/account/profile" icon={<User className="h-4 w-4" />}>Profile settings</MenuLink>
-                        </>
-                      )}
-                      <div className="my-1 h-px bg-ink-100" />
-                      <button
-                        onClick={logout}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-                      >
-                        <LogOut className="h-4 w-4" /> Sign out
-                      </button>
-                    </motion.div>
+                  <Bell className="h-5 w-5" />
+                  {unread > 0 && (
+                    <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-aqua-400 px-1 text-[10px] font-bold text-ink-950">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
                   )}
-                </AnimatePresence>
-              </div>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className={cn(buttonVariants({ variant: solid ? "ghost" : "glass", size: "sm" }), "hidden sm:inline-flex", !solid && "border-transparent bg-transparent")}
-              >
-                Sign in
-              </Link>
-              <Link href="/register" className={cn(buttonVariants({ variant: solid ? "primary" : "accent", size: "sm" }), "hidden sm:inline-flex")}>
-                Get started
-              </Link>
-            </>
-          )}
-          <Button
-            variant={solid && !dark ? "ghost" : "glass"}
-            size="icon"
-            className="h-8 w-8 rounded-full lg:hidden sm:h-9 sm:w-9"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
-          </Button>
+                </Link>
+                <div className="relative" ref={menuRef}>
+                  <button
+                    onClick={() => setMenuOpen((o) => !o)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-2 rounded-full border p-0.5 transition sm:py-1 sm:pl-1 sm:pr-3",
+                      solid && !dark ? "border-ink-200 bg-white hover:shadow-card" : "border-white/25 bg-white/15 text-white"
+                    )}
+                  >
+                    <Avatar name={session.name} size={30} />
+                    <span className="hidden max-w-[120px] truncate text-sm font-medium sm:block">{session.name.split(" ")[0]}</span>
+                    <ChevronDown className="hidden h-4 w-4 opacity-60 sm:block" />
+                  </button>
+                  <AnimatePresence>
+                    {menuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 6 }}
+                        className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-ink-100 bg-white p-1.5 text-ink-900 shadow-lift"
+                      >
+                        <div className="px-3 py-2.5">
+                          <p className="truncate text-sm font-semibold">{session.name}</p>
+                          <p className="truncate text-xs text-ink-400">{session.email}</p>
+                        </div>
+                        <div className="my-1 h-px bg-ink-100" />
+                        <MenuLink href={dashboardHref(session.role)} icon={session.role === "SUPER_ADMIN" ? <ShieldCheck className="h-4 w-4" /> : session.role === "SHOP_OWNER" ? <Store className="h-4 w-4" /> : <LayoutDashboard className="h-4 w-4" />}>
+                          {session.role === "SUPER_ADMIN" ? "Admin console" : session.role === "SHOP_OWNER" ? "Partner dashboard" : "My dashboard"}
+                        </MenuLink>
+                        {session.role === "CUSTOMER" && (
+                          <>
+                            <MenuLink href="/account/bookings" icon={<LayoutDashboard className="h-4 w-4" />}>My bookings</MenuLink>
+                            <MenuLink href="/account/profile" icon={<User className="h-4 w-4" />}>Profile settings</MenuLink>
+                          </>
+                        )}
+                        <div className="my-1 h-px bg-ink-100" />
+                        <button
+                          onClick={logout}
+                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                        >
+                          <LogOut className="h-4 w-4" /> Sign out
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={cn(buttonVariants({ variant: solid ? "ghost" : "glass", size: "sm" }), "hidden sm:inline-flex", !solid && "border-transparent bg-transparent")}
+                >
+                  Sign in
+                </Link>
+                <Link href="/register" className={cn(buttonVariants({ variant: solid ? "primary" : "accent", size: "sm" }), "hidden sm:inline-flex")}>
+                  Get started
+                </Link>
+              </>
+            )}
+            <Button
+              variant={solid && !dark ? "ghost" : "glass"}
+              size="icon"
+              className="h-8 w-8 rounded-full lg:hidden sm:h-9 sm:w-9"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
+            </Button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
       <AnimatePresence>
         {mobileOpen && (

@@ -113,6 +113,29 @@ model Shop {
   reviews      Review[]
   favourites   Favourite[]
   payouts      Payout[]
+  queueTickets QueueTicket[]
+}
+
+model QueueTicket {
+  id             String    @id @default(cuid())
+  shopId         String
+  ticketNumber   String    // e.g. Q-001
+  seqNumber      Int
+  date           String    // YYYY-MM-DD
+  customerName   String
+  customerPhone  String?
+  vehicleSummary String?
+  serviceName    String?
+  source         String    @default("ONLINE") // ONLINE | WALK_IN
+  status         String    @default("WAITING") // WAITING | IN_PROGRESS | COMPLETED | CANCELLED
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, date, status])
 }
 
 model ShopImage {

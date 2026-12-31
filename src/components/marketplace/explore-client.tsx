@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { List, Map as MapIcon, Scale, Search, X } from "lucide-react";
+import { List, Loader2, Map as MapIcon, MapPin, Navigation, Scale, Search, X } from "lucide-react";
 import { ExploreCard } from "./explore-card";
 import { ExploreFilterBar } from "./explore-filter-bar";
 import { ExploreFiltersModal } from "./explore-filters";
@@ -11,6 +12,7 @@ import { CompareModal } from "./compare-modal";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/card";
 import { usePrefs } from "@/components/providers/app-prefs";
+import { SRI_LANKA_CITIES } from "@/lib/constants";
 import { calculateDistanceKm, cn } from "@/lib/utils";
 import type { ShopCardData } from "@/lib/queries";
 
@@ -47,16 +49,120 @@ export function ExploreClient({
     return Number.isFinite(la) && Number.isFinite(ln) && la !== 0 && ln !== 0 ? { lat: la, lng: ln } : null;
   });
   const [activeId, setActiveId] = useState<string | null>(shops[0]?.id ?? null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [detectedCity, setDetectedCity] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [dropPos, setDropPos] = useState({ top: 0, left: 0, width: 280 });
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  function updateDropPos() {
+    const el = searchBoxRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setDropPos({ top: r.bottom + 6, left: r.left, width: r.width });
+  }
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (searchBoxRef.current?.contains(target) || dropRef.current?.contains(target)) return;
+      setSearchOpen(false);
+    };
+    const onMove = () => updateDropPos();
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
+    };
+  }, [searchOpen]);
+
+  async function resolveCityName(lat: number, lng: number): Promise<string> {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+        { headers: { "Accept-Language": "en" } }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const addr = data?.address ?? {};
+        const name = addr.city || addr.town || addr.suburb || addr.village || addr.municipality || addr.state_district;
+        if (name) return String(name);
+      }
+    } catch {
+      // Fallback to nearest city below
+    }
+    let nearest = SRI_LANKA_CITIES[0];
+    let best = Infinity;
+    for (const c of SRI_LANKA_CITIES) {
+      const d = calculateDistanceKm(lat, lng, c.lat, c.lng);
+      if (d < best) {
+        best = d;
+        nearest = c;
+      }
+    }
+    return nearest.name;
+  }
+
+  useEffect(() => {
+    const la = Number(initial.lat);
+    const ln = Number(initial.lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln) || la === 0 || ln === 0) return;
+    if (initial.q) return;
+    let active = true;
+    setLocating(true);
+    resolveCityName(la, ln).then((cityName) => {
+      if (!active) return;
+      setDetectedCity(cityName);
+      setQ(cityName);
+      setLocating(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [initial.lat, initial.lng, initial.q]);
 
   function locateMe() {
-    navigator.geolocation?.getCurrentPosition(
-      (pos) => { setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setSort("distance"); },
-      () => { setUserCoords({ lat: 6.9271, lng: 79.8612 }); setSort("distance"); }
+    setSearchOpen(false);
+    if (!navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setUserCoords({ lat, lng });
+        setCity("");
+        setSort("distance");
+        const cityName = await resolveCityName(lat, lng);
+        setDetectedCity(cityName);
+        setQ(cityName);
+        setLocating(false);
+      },
+      () => {
+        setUserCoords({ lat: 6.9271, lng: 79.8612 });
+        setCity("");
+        setDetectedCity("Colombo");
+        setQ("Colombo");
+        setSort("distance");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
     );
   }
 
+  const matchedCities = cities.filter(
+    (c) => !q.trim() || q === detectedCity || c.toLowerCase().includes(q.trim().toLowerCase())
+  );
+
   function resetFilters() {
-    setQ(""); setCategory(""); setCity(""); setMaxPrice(70000); setMinRating(0);
+    setQ(""); setDetectedCity(null); setCategory(""); setCity(""); setMaxPrice(70000); setMinRating(0);
     setOpenOnly(false); setFacilities([]); setSort("popularity");
   }
 
@@ -66,7 +172,7 @@ export function ExploreClient({
   const filtered = useMemo(() => {
     const refLat = userCoords?.lat ?? 6.9271;
     const refLng = userCoords?.lng ?? 79.8612;
-    const query = q.trim().toLowerCase();
+    const query = detectedCity && q === detectedCity ? "" : q.trim().toLowerCase();
     return shops
       .map((s) => ({ ...s, distanceKm: calculateDistanceKm(refLat, refLng, s.latitude, s.longitude) }))
       .filter((s) => {
@@ -84,7 +190,7 @@ export function ExploreClient({
           : sort === "distance" ? a.distanceKm - b.distanceKm
           : b.popularity - a.popularity
       );
-  }, [shops, userCoords, q, category, city, maxPrice, minRating, openOnly, facilities, sort]);
+  }, [shops, userCoords, q, detectedCity, category, city, maxPrice, minRating, openOnly, facilities, sort]);
 
   function toggleCompare(id: string) {
     setCompareIds((prev) =>
@@ -95,27 +201,81 @@ export function ExploreClient({
   const comparedShops = filtered.filter((s) => compareIds.includes(s.id));
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen overflow-x-clip bg-white dark:bg-[#060a14]">
       {/* Compact inline search header */}
-      <div className="border-b border-ink-100 bg-white">
-        <div className="container-page flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
+      <div className="border-b border-ink-100 bg-white dark:border-white/10 dark:bg-[#060a14]">
+        <div className="container-page flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl font-bold text-ink-900 sm:text-3xl">
               {city ? `${city}` : t.discoverTitle}
             </h1>
-            <p className="text-sm text-ink-500">
+            <p className="text-xs text-ink-500 sm:text-sm">
               {filtered.length} {t.verifiedReady}
             </p>
           </div>
-          <div className="relative w-full sm:max-w-sm">
+          <div ref={searchBoxRef} className="relative w-full min-w-0 sm:max-w-sm">
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onFocus={() => {
+                updateDropPos();
+                setSearchOpen(true);
+              }}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setDetectedCity(null);
+                setCity("");
+                updateDropPos();
+                setSearchOpen(true);
+              }}
               placeholder={t.searchExplorePh}
-              className="h-11 w-full rounded-full border border-ink-200 bg-ink-50/70 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 shadow-sm transition focus:border-aqua-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-aqua-400/15"
+              className="h-11 w-full rounded-full border border-ink-200 bg-ink-50/70 pl-10 pr-9 text-base text-ink-900 placeholder:text-ink-400 shadow-sm transition focus:border-aqua-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-aqua-400/15 sm:text-sm"
             />
+            {locating && <Loader2 className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-aqua-600" />}
           </div>
+          {mounted &&
+            createPortal(
+              <AnimatePresence>
+                {searchOpen && (
+                  <motion.div
+                    ref={dropRef}
+                    style={{ top: dropPos.top, left: dropPos.left, width: dropPos.width }}
+                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="fixed z-[9999] max-h-64 overflow-y-auto rounded-2xl border border-ink-200/80 bg-white/95 p-1.5 shadow-[0_24px_60px_-16px_rgba(10,16,32,0.28)] backdrop-blur-2xl dark:border-white/20 dark:bg-ink-900/95"
+                  >
+                    <button
+                      type="button"
+                      onClick={locateMe}
+                      className="mb-1 flex w-full cursor-pointer items-center gap-2 rounded-xl bg-aqua-400/15 px-3 py-2 text-left text-xs font-bold text-aqua-700 transition hover:bg-aqua-400 hover:text-ink-950 dark:text-aqua-300"
+                    >
+                      <Navigation className="h-3.5 w-3.5 shrink-0" />
+                      {t.myLocation}
+                    </button>
+                    <div className="my-1 h-px bg-ink-100 dark:bg-white/10" />
+                    {matchedCities.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setCity(c);
+                          setDetectedCity(null);
+                          setQ(c);
+                          setSearchOpen(false);
+                        }}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 dark:text-white/85 dark:hover:bg-white/12"
+                      >
+                        <MapPin className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                        {c}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body
+            )}
         </div>
       </div>
 
@@ -138,7 +298,7 @@ export function ExploreClient({
       />
 
       {/* Split-screen discovery layout (Listings Left + Sticky Map Right) */}
-      <div className="container-page py-6 pb-28">
+      <div className="mx-auto w-full max-w-7xl px-4 py-4 pb-28 sm:px-6 sm:py-6 lg:px-8">
         {filtered.length === 0 ? (
           <div className="rounded-3xl border border-ink-100 bg-ink-50/40">
             <EmptyState
@@ -148,8 +308,8 @@ export function ExploreClient({
             />
           </div>
         ) : (
-          <div className={cn("grid gap-8", showMap && "lg:grid-cols-[1.15fr_0.85fr]")}>
-            <div className={cn("grid gap-x-6 gap-y-9 sm:grid-cols-2", !showMap && "lg:grid-cols-3")}>
+          <div className={cn("grid w-full min-w-0 gap-6", showMap && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
+            <div className={cn("grid w-full min-w-0 grid-cols-1 gap-3", !showMap && "md:grid-cols-2")}>
               {filtered.map((s, i) => (
                 <ExploreCard
                   key={s.id}
