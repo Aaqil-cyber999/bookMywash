@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, ChevronRight, Compass, Globe, Handshake, LayoutDashboard, LogOut, Menu, Moon, Sparkles, Store, Sun, Tag, User, X, ShieldCheck, Zap } from "lucide-react";
+import { Bell, ChevronDown, ChevronRight, Compass, Globe, Handshake, LayoutDashboard, LogOut, Menu, Sparkles, Store, Tag, User, X, ShieldCheck, Zap } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/card";
@@ -41,7 +41,7 @@ export function HeaderClient({
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, setLang, t, dark, toggleDark } = usePrefs();
+  const { lang, setLang, t, dark } = usePrefs();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -119,16 +119,6 @@ export function HeaderClient({
                 <option value="ta" className="text-ink-900">தமி</option>
               </select>
             </div>
-            <button
-              onClick={toggleDark}
-              aria-label="Toggle dark mode"
-              className={cn(
-                "hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition sm:flex",
-                solid && !dark ? "border-ink-200/70 bg-white/50 text-ink-700 hover:bg-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-              )}
-            >
-              {dark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
-            </button>
             {session ? (
               <>
                 <Link
@@ -325,8 +315,8 @@ export function HeaderClient({
                 })}
               </nav>
 
-              {/* Segmented Language + Theme pills */}
-              <div className={cn("mt-3 grid grid-cols-[1fr_auto] gap-2 rounded-2xl border p-2", dark ? "border-white/10 bg-white/6" : "border-ink-200/60 bg-ink-900/[0.03]")}>
+              {/* Segmented Language pills */}
+              <div className="mt-3 rounded-2xl border border-ink-200/60 bg-ink-900/[0.03] p-2">
                 <div className="flex items-center gap-1">
                   {([["en", "EN"], ["si", "සිං"], ["ta", "தமி"]] as const).map(([code, label]) => (
                     <button
@@ -335,26 +325,14 @@ export function HeaderClient({
                       className={cn(
                         "flex-1 cursor-pointer rounded-xl py-1.5 text-xs font-bold transition",
                         lang === code
-                          ? "bg-ink-900 text-white shadow-sm dark:bg-aqua-400 dark:text-ink-950"
-                          : dark
-                            ? "text-ink-300 hover:bg-white/10"
-                            : "text-ink-600 hover:bg-white/70"
+                          ? "bg-ink-900 text-white shadow-sm"
+                          : "text-ink-600 hover:bg-white/70"
                       )}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
-                <button
-                  onClick={toggleDark}
-                  aria-label="Toggle dark mode"
-                  className={cn(
-                    "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition active:scale-95",
-                    dark ? "border-white/15 bg-white/12 text-amber-300" : "border-ink-200/80 bg-white text-ink-800 shadow-xs"
-                  )}
-                >
-                  {dark ? <><Sun className="h-3.5 w-3.5" /> Light</> : <><Moon className="h-3.5 w-3.5" /> Dark</>}
-                </button>
               </div>
 
               {/* Action buttons */}

@@ -230,14 +230,13 @@ const AppPrefsContext = createContext<{
 
 export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  const [dark, setDark] = useState(false);
+  const dark = false;
 
   useEffect(() => {
     const savedLang = localStorage.getItem("bmw_lang") as Lang | null;
     if (savedLang && savedLang in DICT) setLangState(savedLang);
-    const savedDark = localStorage.getItem("bmw_dark") === "1";
-    setDark(savedDark);
-    document.documentElement.classList.toggle("dark", savedDark);
+    localStorage.removeItem("bmw_dark");
+    document.documentElement.classList.remove("dark");
   }, []);
 
   function setLang(l: Lang) {
@@ -246,12 +245,7 @@ export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
   }
 
   function toggleDark() {
-    setDark((prev) => {
-      const next = !prev;
-      localStorage.setItem("bmw_dark", next ? "1" : "0");
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
+    document.documentElement.classList.remove("dark");
   }
 
   return (
