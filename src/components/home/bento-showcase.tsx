@@ -27,17 +27,17 @@ export function BentoShowcase({ shops }: { shops: ShopCardData[] }) {
         </Link>
       </FadeIn>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         {shops.slice(0, 3).map((s, idx) => (
           <FadeIn key={s.id} delay={0.06 * idx}>
             <motion.div
-              whileHover={{ y: -6 }}
+              whileHover={{ y: -5 }}
               whileTap={{ scale: 0.96 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
             >
               <Link
                 href={`/shops/${s.slug}`}
-                className="img-frame group relative block aspect-[4/3] rounded-3xl bg-ink-950 transition-shadow duration-300 ease-out hover:shadow-[0_28px_60px_-18px_rgba(10,16,32,0.55)] hover:ring-2 hover:ring-aqua-400/50 active:ring-aqua-400"
+                className="img-frame group relative block aspect-[16/10] rounded-2xl bg-ink-950 transition-shadow duration-300 ease-out hover:shadow-[0_24px_48px_-16px_rgba(10,16,32,0.5)] hover:ring-2 hover:ring-aqua-400/50 active:ring-aqua-400"
               >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -48,18 +48,18 @@ export function BentoShowcase({ shops }: { shops: ShopCardData[] }) {
               <GoogleRatingBadge
                 rating={s.ratingAvg}
                 dark
-                className="absolute left-4 top-4 z-10 transition group-hover:bg-ink-950/85"
+                className="absolute left-3 top-3 z-10 transition group-hover:bg-ink-950/85"
               />
-              <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 p-5 text-white transition-transform duration-300 group-hover:-translate-y-1">
+              <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 p-3.5 text-white transition-transform duration-300 group-hover:-translate-y-0.5 sm:p-4">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-aqua-300">{s.city}</p>
-                  <h3 className="mt-0.5 flex items-center gap-1.5 font-display text-lg font-bold">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-aqua-300">{s.city}</p>
+                  <h3 className="mt-0.5 flex items-center gap-1.5 font-display text-base font-bold leading-snug">
                     <span className="truncate">{s.name}</span>
-                    {s.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 text-aqua-400" />}
+                    {s.isVerified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-aqua-400" />}
                   </h3>
-                  <p className="mt-1 text-xs text-white/75">From {formatLkr(s.startingPrice)}</p>
+                  <p className="mt-0.5 text-[11px] text-white/75">From {formatLkr(s.startingPrice)}</p>
                 </div>
-                <span className="inline-flex shrink-0 translate-y-2 items-center gap-1 rounded-full bg-aqua-400 px-3 py-1.5 text-[11px] font-bold text-ink-950 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="inline-flex shrink-0 translate-y-2 items-center gap-1 rounded-full bg-aqua-400 px-2.5 py-1 text-[10px] font-bold text-ink-950 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                   Book <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
