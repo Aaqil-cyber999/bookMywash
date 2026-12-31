@@ -10,6 +10,7 @@ import { ExploreFiltersModal } from "./explore-filters";
 import { ExploreMapPanel } from "./explore-map";
 import { CompareModal } from "./compare-modal";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/ui/back-button";
 import { EmptyState } from "@/components/ui/card";
 import { usePrefs } from "@/components/providers/app-prefs";
 import { SRI_LANKA_CITIES } from "@/lib/constants";
@@ -206,6 +207,7 @@ export function ExploreClient({
       <div className="border-b border-ink-100 bg-white dark:border-white/10 dark:bg-[#060a14]">
         <div className="container-page flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5">
           <div className="min-w-0">
+            <BackButton fallbackHref="/" className="mb-2" />
             <h1 className="font-display text-xl font-bold text-ink-900 sm:text-3xl">
               {city ? `${city}` : t.discoverTitle}
             </h1>

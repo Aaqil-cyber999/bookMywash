@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/ui/back-button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { usePrefs } from "@/components/providers/app-prefs";
 import { useToast } from "@/components/ui/overlay";
@@ -33,6 +34,7 @@ export default function SupportPage() {
 
   return (
     <div className="container-page py-12">
+      <BackButton fallbackHref="/" className="mb-6" />
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">{t.helpCentre}</p>

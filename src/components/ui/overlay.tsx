@@ -26,7 +26,6 @@ export function Modal({
   size?: "sm" | "md" | "lg" | "xl";
 }) {
   const [mounted, setMounted] = React.useState(false);
-  const [kbOpen, setKbOpen] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
   React.useEffect(() => {
     if (!open) return;
@@ -45,51 +44,24 @@ export function Modal({
       {open && (
         <div
           style={{ paddingBottom: "var(--kb-offset, 0px)" }}
-          className={cn(
-            "fixed inset-0 z-[100] flex justify-center overflow-y-auto transition-all duration-200 sm:items-center sm:p-4",
-            kbOpen ? "items-start px-3 pt-5 pb-4" : "items-end"
-          )}
+          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto transition-[padding-bottom] duration-150 sm:items-center sm:p-4"
         >
           <motion.div
             className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => {
-              setKbOpen(false);
-              onClose();
-            }}
+            onClick={onClose}
           />
           <motion.div
-            layout
             role="dialog"
             aria-modal="true"
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            onFocusCapture={(e) => {
-              if (
-                e.target instanceof HTMLElement &&
-                ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
-              ) {
-                setKbOpen(true);
-              }
-            }}
-            onBlurCapture={() => {
-              setTimeout(() => {
-                const active = document.activeElement;
-                if (
-                  !(active instanceof HTMLElement) ||
-                  !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
-                ) {
-                  setKbOpen(false);
-                }
-              }, 120);
-            }}
             className={cn(
-              "relative flex max-h-[88dvh] w-full flex-col overflow-hidden bg-white shadow-lift sm:rounded-3xl",
-              kbOpen ? "rounded-3xl" : "rounded-t-3xl",
+              "relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-lift sm:rounded-3xl",
               widths[size]
             )}
           >

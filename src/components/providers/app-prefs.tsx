@@ -228,13 +228,23 @@ const AppPrefsContext = createContext<{
   toggleDark: () => void;
 } | null>(null);
 
-export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+export function AppPrefsProvider({
+  children,
+  initialLang = "en",
+}: {
+  children: React.ReactNode;
+  initialLang?: Lang;
+}) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
   const dark = false;
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("bmw_lang") as Lang | null;
-    if (savedLang && savedLang in DICT) setLangState(savedLang);
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)bmw_lang=(en|si|ta)(?:;|$)/);
+    const savedLang = (cookieMatch?.[1] ?? localStorage.getItem("bmw_lang")) as Lang | null;
+    if (savedLang && savedLang in DICT) {
+      setLangState(savedLang);
+      document.cookie = `bmw_lang=${savedLang}; path=/; max-age=31536000; SameSite=Lax`;
+    }
     localStorage.removeItem("bmw_dark");
     document.documentElement.classList.remove("dark");
   }, []);
@@ -242,6 +252,7 @@ export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
   function setLang(l: Lang) {
     setLangState(l);
     localStorage.setItem("bmw_lang", l);
+    document.cookie = `bmw_lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
   }
 
   function toggleDark() {

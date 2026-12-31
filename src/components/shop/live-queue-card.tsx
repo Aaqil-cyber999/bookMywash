@@ -35,7 +35,6 @@ export function LiveQueueCard({
   const [data, setData] = useState<QueueSnapshot | null>(null);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [kbOpen, setKbOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -241,48 +240,22 @@ export function LiveQueueCard({
           <AnimatePresence>
             {open && (
               <div
-                style={{ paddingBottom: "var(--kb-offset, 0px)" }}
-                className={cn(
-                  "fixed inset-0 z-[9999] flex justify-center overflow-y-auto px-3 pb-4 transition-all duration-200 sm:items-center sm:pt-4",
-                  kbOpen ? "items-start pt-5" : "items-end pt-12"
-                )}
+                style={{ paddingBottom: "calc(var(--kb-offset, 0px) + 0.5rem)" }}
+                className="fixed inset-0 z-[9999] flex items-end justify-center overflow-y-auto px-3 pt-6 transition-[padding-bottom] duration-150 sm:items-center sm:p-4"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  onClick={() => {
-                    setKbOpen(false);
-                    setOpen(false);
-                  }}
+                  onClick={() => setOpen(false)}
                   className="fixed inset-0 bg-ink-950/70 backdrop-blur-sm"
                 />
                 <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 24, scale: 0.97 }}
+                  exit={{ opacity: 0, y: 20, scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                  onFocusCapture={(e) => {
-                    if (
-                      e.target instanceof HTMLElement &&
-                      ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
-                    ) {
-                      setKbOpen(true);
-                    }
-                  }}
-                  onBlurCapture={() => {
-                    setTimeout(() => {
-                      const active = document.activeElement;
-                      if (
-                        !(active instanceof HTMLElement) ||
-                        !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
-                      ) {
-                        setKbOpen(false);
-                      }
-                    }, 120);
-                  }}
-                  className="relative max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-ink-100 bg-white p-5 text-ink-900 shadow-2xl sm:p-6 dark:border-white/15 dark:bg-[#0d1424] dark:text-white"
+                  className="relative max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-ink-100 bg-white p-5 text-ink-900 shadow-2xl sm:p-6"
                 >
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>

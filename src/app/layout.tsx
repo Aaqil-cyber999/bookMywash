@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { ToastProvider } from "@/components/ui/overlay";
-import { AppPrefsProvider } from "@/components/providers/app-prefs";
+import { AppPrefsProvider, type Lang } from "@/components/providers/app-prefs";
 import { KeyboardAvoid } from "@/components/providers/keyboard-avoid";
+import { NavLoader } from "@/components/providers/nav-loader";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -25,11 +28,18 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const rawLang = cookieStore.get("bmw_lang")?.value;
+  const initialLang: Lang = rawLang === "si" || rawLang === "ta" ? rawLang : "en";
+
   return (
-    <html lang="en" className={`${jakarta.variable} ${sora.variable} h-full antialiased`}>
+    <html lang={initialLang} className={`${jakarta.variable} ${sora.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <AppPrefsProvider>
+        <AppPrefsProvider initialLang={initialLang}>
+          <Suspense fallback={null}>
+            <NavLoader />
+          </Suspense>
           <KeyboardAvoid />
           <ToastProvider>{children}</ToastProvider>
         </AppPrefsProvider>

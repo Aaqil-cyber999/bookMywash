@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
+import { BackButton } from "@/components/ui/back-button";
 import { getCategories } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export default async function ServicesPage() {
   const categories = await getCategories();
   return (
     <div className="container-page py-12">
+      <BackButton fallbackHref="/" className="mb-6" />
       <div className="mb-10 max-w-2xl">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-aqua-600">All 12 categories</p>
         <h1 className="font-display text-3xl font-bold text-ink-900 sm:text-4xl">Vehicle wash &amp; detailing services</h1>
