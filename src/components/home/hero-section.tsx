@@ -79,9 +79,8 @@ export function HeroSection({
       <div className="absolute inset-0 bg-gradient-to-r from-ink-950/60 via-transparent to-transparent" />
 
       {/* Subtle slide indicator */}
-      <div className="absolute right-4 top-20 z-10 hidden items-center gap-2 rounded-full border border-white/20 bg-ink-950/35 px-3 py-1.5 backdrop-blur-md sm:right-8 sm:top-24 sm:flex">
-        <span className="text-[11px] font-medium text-white/85">{HERO_SLIDES[idx].label}</span>
-        <div className="flex gap-1">
+      <div className="absolute right-4 top-20 z-10 hidden items-center gap-1 rounded-full border border-white/20 bg-ink-950/35 px-2.5 py-2 backdrop-blur-md sm:right-8 sm:top-24 sm:flex">
+        <div className="flex gap-1.5">
           {HERO_SLIDES.map((s, i) => (
             <button
               key={s.src}
