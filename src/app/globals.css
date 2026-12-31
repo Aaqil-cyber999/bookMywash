@@ -5,6 +5,15 @@
   color-scheme: light;
 }
 
+/* Prevent iOS Safari / mobile auto-zoom when focusing form inputs */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, sans-serif;
@@ -64,10 +73,6 @@
       background-position: 400px 0;
     }
   }
-}
-
-:root {
-  color-scheme: light;
 }
 
 html.dark {
